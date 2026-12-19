@@ -67,10 +67,10 @@ const css = `
 .sx-sub input::placeholder{color:inherit;opacity:.55}
 .sx-sub .sx-go{background:var(--sx-gold);color:var(--sx-ink);border:2px solid currentColor;font-weight:700}
 .sx-fab{position:fixed;right:16px;bottom:16px;z-index:40;font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-.sx-fab .sx-btn{width:52px;height:52px;background:var(--sx-ink,${INK});border:3px solid ${GOLD};box-shadow:4px 4px 0 ${GOLD};cursor:pointer;padding:6px;display:grid;place-items:center;transition:transform .15s}
+.sx-fab .sx-btn{height:52px;background:var(--sx-ink,${INK});color:#F6F6F2;border:3px solid ${GOLD};box-shadow:4px 4px 0 ${GOLD};cursor:pointer;padding:0 18px 0 8px;display:inline-flex;align-items:center;gap:10px;font:700 13px/1 "IBM Plex Mono",ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;transition:transform .15s}
 .sx-fab .sx-btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 ${GOLD}}
 .sx-fab .sx-btn[aria-expanded="true"] svg{transform:rotate(90deg)}
-.sx-fab .sx-btn svg{width:100%;height:100%;transition:transform .25s}
+.sx-fab .sx-btn svg{width:34px;height:34px;flex:none;transition:transform .25s}
 .sx-fab .sx-menu{display:grid;border:3px solid ${INK};background:#F6F6F2;box-shadow:6px 6px 0 ${GOLD};min-width:220px}
 .sx-fab .sx-menu[hidden]{display:none}
 .sx-fab .sx-menu a{color:${INK};text-decoration:none;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;text-transform:uppercase;letter-spacing:.05em}
@@ -233,7 +233,7 @@ function fab(){
       ${B.book ? `<a href="${esc(B.book)}" target="_blank" rel="noopener"><span>Google Meet<small>Book 30 minutes</small></span><span>↗</span></a>` : ''}
       ${B.linkedin ? `<a href="${esc(B.linkedin)}" target="_blank" rel="noopener"><span>LinkedIn<small>Message me</small></span><span>↗</span></a>` : ''}
     </nav>
-    <button class="sx-btn" type="button" aria-expanded="false" aria-controls="sx-menu" aria-label="Contact Utkarsh">${ICON.swirl}</button>`;
+    <button class="sx-btn" type="button" aria-expanded="false" aria-controls="sx-menu">${ICON.swirl}<span>Let’s connect</span></button>`;
   document.body.appendChild(w);
   const btn = w.querySelector('.sx-btn'), menu = w.querySelector('.sx-menu');
   const set = open => { menu.hidden = !open; btn.setAttribute('aria-expanded', open); };
