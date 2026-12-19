@@ -53,6 +53,8 @@ a{color:inherit}
 .rigwrap svg.layer{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .wheelbox{position:absolute;left:0;top:0;will-change:transform;transform-origin:50% 50%}
 .wheelbox svg{display:block;width:100%;height:100%;overflow:visible}
+.hm{position:absolute;left:0;top:0;will-change:transform}
+.hm svg{display:block;width:100%;height:100%;overflow:visible}
 .lede{position:absolute;left:50%;top:clamp(98px,13vh,130px);transform:translateX(-50%);z-index:5;width:min(1000px,92vw);
   text-align:center;margin:0;font-size:clamp(19px,2.2vw,30px);line-height:1.2;font-weight:900;font-stretch:96%;color:var(--ink);transition:opacity 1s ease}
 .lede b{color:var(--parch);font-weight:700}
@@ -156,7 +158,7 @@ a{color:inherit}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.enter{display:none}.card{animation:none}}
 </style>
 </head>
-<body>
+<body data-fab-dock>
 
 <div class="enter" id="enter" aria-hidden="true"><div class="n" id="enter-n">0</div><div class="rule" id="enter-rule"></div></div>
 
@@ -201,8 +203,7 @@ a{color:inherit}
           <circle cx="520" cy="300" r="10" fill="#0E0E0C"/>
         </svg>
       </div>
-      <!-- the hamsters: the only thing redrawn each frame -->
-      <svg class="layer" id="fg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g id="hams"></g></svg>
+      <!-- each hamster is its own small layer, added by the script -->
     </div>
 
     <p class="lede" id="lede">It is easy to lose direction in a world full of noise.</p>
@@ -278,7 +279,7 @@ a{color:inherit}
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var NS='http://www.w3.org/2000/svg',CX=520,CY=300,RIN=168,GROUND=520,SC=1.2;
 var $=function(id){return document.getElementById(id)};
-var bgS=$('bg'),fgS=$('fg'),wheelbox=$('wheelbox'),hamsG=$('hams'),
+var bgS=$('bg'),wheelbox=$('wheelbox'),rigwrap=$('rigwrap'),
     btn=$('stop'),say=$('say'),lede=$('lede'),hint=$('hint'),gN=$('g-n'),gB=$('g-b'),gL=$('g-l'),
     scene=$('scene'),stick=scene.querySelector('.stick');
 function clamp(v,a,b){return v<a?a:v>b?b:v}
@@ -301,9 +302,11 @@ function buildPlane(g,wob){
 }
 buildPlane($('pw'),1);buildPlane($('ps'),0);
 
-/* one hamster, drawn facing right with its feet at 0,0 */
+/* one hamster, drawn facing right with its feet at 0,0, in its own small layer */
+var M={vb:[0,0,1200,700],k:1,ox:0,oy:0};
 function makeHam(){
-  var g=el('g',{},hamsG),pose=el('g',{},g),F='#0E0E0C';
+  var box=document.createElement('div');box.className='hm';box.setAttribute('aria-hidden','true');rigwrap.appendChild(box);
+  var svg=el('svg',{viewBox:'-62 -80 124 96'},box),g=el('g',{},svg),pose=el('g',{},g),F='#0E0E0C';
   var tail=el('path',{fill:F,d:'M-25 -15c-7-3-13-1-15 3 5 3 11 2 15-3z'},pose);
   var body=el('ellipse',{cx:-2,cy:-17,rx:25,ry:15,fill:F},pose);
   var head=el('g',{},pose);
@@ -313,10 +316,11 @@ function makeHam(){
   var lf=el('line',{x1:12,y1:-6,x2:14,y2:0},legs),lb=el('line',{x1:-13,y1:-6,x2:-13,y2:0},legs);
   var puffs=el('g',{fill:'none',stroke:F,'stroke-width':1.4},g),pool=[];
   for(var j=0;j<4;j++)pool.push({c:el('circle',{r:0,opacity:0},puffs),life:0,x:0,y:0});
-  return {g:g,pose:pose,tail:tail,body:body,head:head,eye:eye,legs:legs,lf:lf,lb:lb,pool:pool,puffs:puffs,clock:0,
+  return {box:box,g:g,pose:pose,tail:tail,body:body,head:head,eye:eye,legs:legs,lf:lf,lb:lb,pool:pool,puffs:puffs,clock:0,
           x:0,y:0,face:1,up:0,lie:0,stride:0,bob:0,droop:8,rot:0,inWheel:false};
 }
-function drawHam(h,t){
+function sizeHam(h){var k=M.k;h.box.style.width=(124*k)+'px';h.box.style.height=(96*k)+'px';h.box.style.transformOrigin=(62*k)+'px '+(80*k)+'px'}
+function drawHam(h,t,f){
   var stride=Math.sin(h.stride)*7*(1-h.lie)*(1-h.up*.6),bob=Math.abs(Math.sin(h.stride))*2.2*(1-h.lie)*h.bob;
   h.lf.setAttribute('x2',(14+stride).toFixed(1));h.lb.setAttribute('x2',(-13-stride).toFixed(1));
   h.legs.setAttribute('opacity',(1-h.lie).toFixed(2));
@@ -328,18 +332,21 @@ function drawHam(h,t){
   h.eye.setAttribute('ry',h.lie>.6?'.35':'1.8');
   h.tail.setAttribute('opacity',(1-h.up).toFixed(2));
   h.pose.setAttribute('transform','scale('+(h.face*SC)+','+SC+') translate(0,'+(-6*h.up).toFixed(1)+') rotate('+(-32*h.up).toFixed(1)+' -12 0)');
-  var tr=h.inWheel?'rotate('+h.rot.toFixed(2)+' '+CX+' '+CY+') translate('+CX+' '+(CY+RIN)+')':'translate('+h.x.toFixed(1)+' '+h.y.toFixed(1)+')';
-  h.g.setAttribute('transform',tr);
   h.puffs.setAttribute('transform','scale('+(h.face*SC)+','+SC+')');
   h.pool.forEach(function(o){
-    if(o.life>0){o.life-=.016;o.x+=.32;o.y-=.12;o.c.setAttribute('cx',o.x.toFixed(1));o.c.setAttribute('cy',o.y.toFixed(1));
-      o.c.setAttribute('r',(2+(1-o.life)*5).toFixed(1));o.c.setAttribute('opacity',(o.life*.6).toFixed(2))}
+    if(o.life>0){o.life-=.016*f;o.x+=.32*f;o.y-=.12*f;o.c.setAttribute('cx',o.x.toFixed(1));o.c.setAttribute('cy',o.y.toFixed(1));
+      o.c.setAttribute('r',(2+(1-o.life)*5).toFixed(1));o.c.setAttribute('opacity',Math.max(0,o.life*.6).toFixed(2))}
     else o.c.setAttribute('opacity','0')});
+  // where it stands, in screen pixels; the layer itself is moved and turned by the GPU
+  var px,py,rot=0;
+  if(h.inWheel){var th=h.rot*Math.PI/180;px=CX-Math.sin(th)*RIN;py=CY+Math.cos(th)*RIN;rot=h.rot}else{px=h.x;py=h.y}
+  var sx=M.ox+(px-M.vb[0])*M.k,sy=M.oy+(py-M.vb[1])*M.k;
+  h.box.style.transform='translate3d('+(sx-62*M.k).toFixed(1)+'px,'+(sy-80*M.k).toFixed(1)+'px,0) rotate('+rot.toFixed(2)+'deg)';
 }
-function puff(h,every){h.clock++;if(h.clock>every){h.clock=0;var p=h.pool.find(function(o){return o.life<=0});
+function puff(h,every,f){h.clock+=f;if(h.clock>every){h.clock=0;var p=h.pool.find(function(o){return o.life<=0});
   if(p){p.life=1;p.x=h.lie>0?30:33;p.y=h.lie>0?-10:-22}}}
 
-var runner=makeHam(),friend=makeHam();
+var runner=makeHam(),friend=makeHam();window.runner=runner;window.friend=friend;
 runner.inWheel=true;runner.bob=1;
 friend.face=-1;friend.up=1;friend.bob=.6;friend.droop=0;
 
@@ -347,15 +354,16 @@ var FX=960;
 function frameView(){
   var narrow=stick.clientWidth<760;
   var vb=narrow?[300,-40,720,720]:[0,0,1200,700];FX=narrow?950:960;
-  bgS.setAttribute('viewBox',vb.join(' '));fgS.setAttribute('viewBox',vb.join(' '));
+  bgS.setAttribute('viewBox',vb.join(' '));
   var W=bgS.clientWidth,H=bgS.clientHeight,k=Math.min(W/vb[2],H/vb[3]),ox=(W-vb[2]*k)/2,oy=(H-vb[3]*k)/2;
+  M={vb:vb,k:k,ox:ox,oy:oy};if(window.runner){sizeHam(runner);sizeHam(friend);drawHam(runner,t,0);drawHam(friend,t,0)}
   Object.assign(wheelbox.style,{left:(ox+(312-vb[0])*k).toFixed(1)+'px',top:(oy+(92-vb[1])*k).toFixed(1)+'px',
     width:(416*k).toFixed(1)+'px',height:(416*k).toFixed(1)+'px'});
   if(!stopped){friend.x=FX;friend.y=GROUND}
   placeButton();
 }
 function placeButton(){
-  var b=friend.g.getBoundingClientRect(),s=stick.getBoundingClientRect();if(!b.width)return;
+  var b=friend.box.getBoundingClientRect(),s=stick.getBoundingClientRect();if(!b.width)return;
   btn.style.left=clamp((b.left-s.left)+b.width/2-btn.offsetWidth/2,8,s.width-btn.offsetWidth-8)+'px';
   btn.style.top=((b.top-s.top)-btn.offsetHeight-22)+'px';
 }
@@ -382,8 +390,11 @@ function progress(){var r=scene.getBoundingClientRect(),tot=scene.offsetHeight-s
 // where the two end up, side by side, looking back at the wheel
 var R_END=800,F_END=868;
 
-function frame(){
-  t++;
+var lastTs=0,lastPlace=0;
+function eased(a,f){return 1-Math.pow(1-a,f)}       // per-frame easing, corrected for frame time
+function frame(ts){
+  var f=lastTs?Math.min(3,(ts-lastTs)/16.667):1;lastTs=ts;   // f = frames' worth of time since the last draw
+  t+=f;
   if(!stopped&&progress()>.3)stop();
   var target=BASE,rate=1,carry=0,droop=8;
   if(!stopped){
@@ -393,51 +404,51 @@ function frame(){
       else if(k<.38){var e=ease(k/.38);target=lerp(BASE,BASE*.35,e);rate=lerp(1,.25,e);carry=e*24;droop=lerp(8,22,e)}
       else if(k<.58){var e2=ease((k-.38)/.2);target=BASE*.35;rate=.25;carry=lerp(24,4,e2);droop=22}
       else{var e3=ease((k-.58)/.42);target=lerp(BASE*.35,BASE,e3);rate=lerp(2,1,e3);carry=lerp(4,0,e3);droop=lerp(16,8,e3)}}
-    speed+=(target-speed)*.04;
+    speed+=(target-speed)*eased(.04,f);
   } else {
-    speed+=(0-speed)*.018;if(speed<.00012&&speed>0){speed=0;zeroT=t}
+    speed+=(0-speed)*eased(.05,f);if(speed<.00012&&speed>0){speed=0;zeroT=t}   // about 1.4 s to a stop
     rate=clamp(speed/BASE,0,1);droop=lerp(8,26,1-rate);
   }
-  carried+=(carry-carried)*.08;
-  ang+=speed;
+  carried+=(carry-carried)*eased(.08,f);
+  ang+=speed*f;
   wheelbox.style.transform='rotate('+(ang*180/Math.PI).toFixed(2)+'deg)';
 
   /* the runner */
   runner.rot=carried;runner.droop=droop;
-  if(!stopped||speed>0){runner.stride+=speed*26*rate+.004;puff(runner,58-Math.round((droop-8)))}
+  if(!stopped||speed>0){runner.stride+=(speed*26*rate+.004)*f;puff(runner,58-Math.round((droop-8)),f)}
   if(stopped&&speed===0){
-    var s=t-zeroT;
-    if(s<60){runner.lie=ease(s/60)}                                   // drops
-    else if(s<110){runner.lie=1;puff(runner,120)}                      // catches its breath
-    else if(s<150){runner.lie=1-ease((s-110)/40)}                      // gets up
-    else if(s<250){                                                    // hops out of the wheel
-      runner.lie=0;var hk=ease((s-150)/100);
-      if(runner.inWheel){runner.inWheel=false}
+    var s2=t-zeroT;
+    if(s2<30){runner.lie=ease(s2/30)}                                   // drops
+    else if(s2<55){runner.lie=1;puff(runner,40,f)}                       // catches its breath
+    else if(s2<75){runner.lie=1-ease((s2-55)/20)}                        // gets up
+    else if(s2<140){                                                     // hops out of the wheel
+      runner.lie=0;var hk=ease((s2-75)/65);
+      if(runner.inWheel)runner.inWheel=false;
       runner.x=lerp(CX,R_END,hk);runner.y=lerp(CY+RIN,GROUND,hk)-Math.sin(Math.PI*hk)*46;
-      runner.stride+=.18;runner.droop=lerp(20,6,hk);
-    } else {runner.x=R_END;runner.y=GROUND;runner.face=-1;runner.up=ease((s-250)/40);runner.droop=0}
+      runner.stride+=.22*f;runner.droop=lerp(20,6,hk);
+    } else {runner.x=R_END;runner.y=GROUND;runner.face=-1;runner.up=ease((s2-140)/25);runner.droop=0}
   }
 
   /* the friend: watches, then walks over once the wheel has stopped */
   if(stopped&&speed===0){
-    var f=t-zeroT;
-    if(f<30){}
-    else if(f<50){friend.up=1-ease((f-30)/20)}
-    else if(f<210){friend.up=0;var wk=ease((f-50)/160);friend.x=lerp(FX,F_END,wk);friend.stride+=.16}
-    else if(f<250){friend.x=F_END}
-    else{friend.up=ease((f-250)/40)}
+    var f2=t-zeroT;
+    if(f2<8){}
+    else if(f2<20){friend.up=1-ease((f2-8)/12)}
+    else if(f2<110){friend.up=0;friend.x=lerp(FX,F_END,ease((f2-20)/90));friend.stride+=.2*f}
+    else if(f2<125){friend.x=F_END}
+    else{friend.up=ease((f2-125)/25)}
   }
-  if(visible&&(!LITE||t%2===0)){drawHam(runner,t);drawHam(friend,t)}
-  if(stopped&&speed===0)setClear(ease((t-zeroT)/150));
+  if(visible){drawHam(runner,t,f);drawHam(friend,t,f)}
+  if(stopped&&speed===0)setClear(ease((t-zeroT)/90));
 
   var pc=Math.round(clamp(speed/BASE,0,1)*100);
   if(pc!==lastPc){lastPc=pc;gN.textContent=pc+'%';gB.style.width=pc+'%'}
   var lab=!stopped?(falter?'Faltering':'Running'):(speed===0?'Stopped':'Stopping');
   if(lab!==lastLab){lastLab=lab;gL.textContent=lab}
-  if(stopped&&speed===0&&t-zeroT>300&&!settled){settled=true;stick.classList.add('settled');lede.style.opacity=0;
-    setTimeout(function(){say.classList.add('on')},700)}
-  if(!stopped&&t%30===0)placeButton();
-  if(settled&&t-zeroT>420)return;          // everything has come to rest: stop drawing
+  if(stopped&&speed===0&&t-zeroT>150&&!settled){settled=true;stick.classList.add('settled');lede.style.opacity=0;
+    setTimeout(function(){say.classList.add('on')},200)}
+  if(!stopped&&t-lastPlace>30){lastPlace=t;placeButton()}
+  if(settled&&t-zeroT>260)return;          // everything has come to rest: stop drawing
   requestAnimationFrame(frame);
 }
 
@@ -447,7 +458,7 @@ if('IntersectionObserver' in window)new IntersectionObserver(function(es){visibl
 if(reduce){
   stopped=true;speed=0;btn.disabled=true;hint.style.opacity=0;
   runner.inWheel=false;runner.x=R_END;runner.y=GROUND;runner.face=-1;runner.up=1;runner.droop=0;
-  friend.x=F_END;friend.up=1;drawHam(runner,0);drawHam(friend,0);setClear(1);
+  friend.x=F_END;friend.up=1;drawHam(runner,0,0);drawHam(friend,0,0);setClear(1);
   gN.textContent='0%';gB.style.width='0%';gL.textContent='Stopped';stick.classList.add('settled');say.classList.add('on');lede.style.opacity=0;
 } else requestAnimationFrame(frame);
 

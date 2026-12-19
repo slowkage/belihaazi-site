@@ -281,10 +281,10 @@ function fab(){
   });
 
   // docked as a tab at the top centre; floating at the bottom right once you scroll
-  const bar = document.querySelector('.top, .bar');
+  const bar = document.querySelector('.top, .bar'), canDock = document.body.hasAttribute('data-fab-dock');
   let docked = null;
   const place = () => {
-    const dock = scrollY < Math.min(innerHeight * 0.6, 480);
+    const dock = canDock && scrollY < Math.min(innerHeight * 0.6, 480);
     if(dock !== docked){
       docked = dock; set(false);
       w.style.opacity = '0';
