@@ -64,9 +64,9 @@ a.frag,a.why{text-decoration:none;color:inherit}a.why{color:var(--night)}
 }
 
 /* rooms */
-.grid{background:var(--night);border-left:var(--rule);border-top:var(--rule);margin-top:clamp(10px,2vw,24px)}
+.grid{background:var(--night);border-left:var(--rule);border-top:var(--rule);margin-top:clamp(28px,4.5vw,64px)}
 .tabs{display:flex;flex-wrap:wrap;border-right:var(--rule);border-bottom:var(--rule)}
-.tabs button{appearance:none;border:0;border-right:var(--rule);background:var(--night);color:var(--parch);font:inherit;font-weight:800;font-stretch:70%;text-transform:uppercase;font-size:18px;padding:12px 18px;cursor:pointer;display:flex;gap:8px;align-items:baseline}
+.tabs button{appearance:none;border:0;border-right:var(--rule);background:var(--night);color:var(--parch);font:inherit;font-weight:800;font-stretch:70%;text-transform:uppercase;font-size:17px;padding:15px 22px;cursor:pointer;display:flex;gap:8px;align-items:baseline}
 .tabs button span{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--dim)}
 .tabs button[aria-selected="true"]{background:var(--chrome);color:var(--night)}
 .tabs button[aria-selected="true"] span{color:var(--night)}
@@ -77,7 +77,7 @@ a.frag,a.why{text-decoration:none;color:inherit}a.why{color:var(--night)}
 .card .im img{position:relative;width:100%;height:100%;object-fit:cover;transition:transform .4s}
 .card:hover .im img{transform:scale(1.06)}
 .card .im .tag{position:absolute;left:8px;bottom:8px;z-index:2;background:var(--night);border:2px solid var(--parch);padding:3px 7px}
-.card .tx{padding:10px 12px 14px;display:flex;flex-direction:column;gap:2px}
+.card .tx{padding:15px 17px 19px;display:flex;flex-direction:column;gap:5px}
 .card b{font-family:var(--verse);font-style:italic;font-weight:500;font-size:22px;line-height:1.1}
 .card b.d{font-family:var(--deva);font-style:normal;font-size:19px}
 .card .mono{font-size:11px;color:var(--dim)}
@@ -87,9 +87,14 @@ a.frag,a.why{text-decoration:none;color:inherit}a.why{color:var(--night)}
 .card .im .t-over{position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;z-index:1}
 .card .im .t-over b{background:var(--night);border:2px solid var(--parch);padding:6px 10px;font-size:20px}
 
+/* show-more control */
+.more{border-right:var(--rule);border-bottom:var(--rule);background:var(--night);display:flex}
+.more button{appearance:none;border:0;background:none;font:inherit;font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.08em;padding:16px 24px;cursor:pointer;color:var(--parch);width:100%}
+.more button:hover{background:var(--chrome);color:var(--night)}
+
 /* email sign-up */
-.subs.sx{margin:clamp(10px,2vw,24px) 0 0;background:var(--night)}
-footer{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;padding-top:14px;color:var(--dim)}
+.subs.sx{margin:clamp(28px,4.5vw,64px) 0 0;background:var(--night)}
+footer{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;padding-top:14px;margin-top:clamp(24px,4vw,52px);color:var(--dim)}
 footer a{text-decoration:none;border-bottom:2px solid var(--dim)}
 
 /* reader */
@@ -171,22 +176,37 @@ fetch('data.json').then(r=>r.json()).then(D=>{
   function show(r){
     tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.r===r));
     cards.innerHTML='';
+    cards.parentNode.querySelectorAll('.more').forEach(x=>x.remove());
+    const SHOWN=12, made=[];
     if(r==='Poems'||r==='Prose'){
       const k=r.toLowerCase();
       D[k].forEach((it,i)=>{const b=document.createElement('a');b.className='card';b.href=`${k}/${it.s}/`;
         b.innerHTML=`<div class="im">${it.img?`<img src="${it.img}" alt="${esc(it.t)}" loading="lazy">`:painted(it.paint||{palette:'night',seed:i*7+2,gap:6})+`<div class="t-over"><b class="${isHi(it.t)?'d':''}">${esc(it.t)}</b></div>`}</div><div class="tx"><span class="mono">${Reader.date(it)}</span><b class="${isHi(it.t)?'d':''}">${esc(it.t)}</b></div>`;
-        b.addEventListener('click',e=>{e.preventDefault();Reader.open(it,k)});cards.appendChild(b)});
+        b.addEventListener('click',e=>{e.preventDefault();Reader.open(it,k)});made.push(b)});
     } else if(r==='Medium'){
       D.medium.forEach((p,i)=>{const a=document.createElement('a');a.className='card';a.href=p.link;
-        a.innerHTML=`<div class="im">${p.img?`<img src="${p.img}" alt="${esc(p.t)}" loading="lazy">`:painted({palette:'cypress',seed:i*11+9,vortices:[[0.5,0.5,0.35,1]],gap:6})}<span class="tag mono">${p.pinned?'Pinned · ':''}Medium ↗</span></div><div class="tx"><span class="mono">${Reader.date(p)}</span><b>${esc(p.t)}</b></div>`;cards.appendChild(a)});
+        a.innerHTML=`<div class="im">${p.img?`<img src="${p.img}" alt="${esc(p.t)}" loading="lazy">`:painted({palette:'cypress',seed:i*11+9,vortices:[[0.5,0.5,0.35,1]],gap:6})}<span class="tag mono">${p.pinned?'Pinned · ':''}Medium ↗</span></div><div class="tx"><span class="mono">${Reader.date(p)}</span><b>${esc(p.t)}</b></div>`;made.push(a)});
     } else {
       const hh=r==='Hip hop',L=hh?D.hip_hop:D.spoken_word;
       L.forEach((it,i)=>{const a=document.createElement('a');a.className='card';a.href=it.s?`${it.kind}/${it.s}/`:(it.link||'https://instagram.com/belihaazi');
         a.innerHTML=`<div class="im">${it.img?`<img src="${it.img}" alt="${esc(it.title)}" loading="lazy">`:painted({palette:hh?'wheat':'night',seed:i*5+(hh?31:17),vortices:[[0.5,0.5,0.35,i%2?1:-1]],gap:6})}<span class="tag mono">▶ Play</span></div><div class="tx"><span class="mono">${it.year}</span><b>${esc(it.title)}</b></div>`;
-        a.addEventListener('click',e=>{if(playVideo(it)||igEmbed(it.link,it.title))e.preventDefault()});cards.appendChild(a)});
+        a.addEventListener('click',e=>{if(playVideo(it)||igEmbed(it.link,it.title))e.preventDefault()});made.push(a)});
     }
-    cards.querySelectorAll('canvas[data-p]').forEach(c=>Paint.paint(c,JSON.parse(c.dataset.p)));
-    Paint.fill(cards,'card',r==='Hip hop'?'wheat':'night');
+    const draw=()=>{cards.querySelectorAll('canvas[data-p]').forEach(c=>Paint.paint(c,JSON.parse(c.dataset.p)));
+      Paint.fill(cards,'card',r==='Hip hop'?'wheat':'night')};
+    made.slice(0,SHOWN).forEach(el=>cards.appendChild(el));
+    if(made.length>SHOWN){
+      const m=document.createElement('div');m.className='more';
+      const mb=document.createElement('button');mb.type='button';
+      mb.textContent=`Show all ${made.length} ${r.toLowerCase()}  +`;
+      mb.addEventListener('click',()=>{
+        cards.querySelectorAll('.filler').forEach(f=>f.remove());
+        made.slice(SHOWN).forEach(el=>cards.appendChild(el));
+        m.remove();draw();
+      });
+      m.appendChild(mb);cards.after(m);
+    }
+    draw();
   }
   ROOMS.forEach(([r,n])=>{const b=document.createElement('button');b.type='button';b.role='tab';b.dataset.r=r;b.innerHTML=`${r} <span>${n}</span>`;b.addEventListener('click',()=>show(r));tabs.appendChild(b)});
   show('Poems');

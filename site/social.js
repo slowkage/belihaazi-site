@@ -240,6 +240,12 @@ function fab(){
   btn.addEventListener('click', e => { e.stopPropagation(); set(menu.hidden); });
   document.addEventListener('click', e => { if(!w.contains(e.target)) set(false); });
   document.addEventListener('keydown', e => { if(e.key === 'Escape' && !menu.hidden){ set(false); btn.focus(); } });
+  // stay out of the way until the reader is past the opening screen
+  const reveal = () => { const on = scrollY > Math.min(innerHeight * 0.8, 620);
+    w.style.opacity = on ? '1' : '0'; w.style.pointerEvents = on ? '' : 'none';
+    w.style.transform = on ? 'none' : 'translateY(12px)'; if(!on) set(false); };
+  w.style.transition = 'opacity .25s, transform .25s'; reveal();
+  addEventListener('scroll', reveal, { passive: true });
 }
 
 /* ---------- auto-mount ---------- */
