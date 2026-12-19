@@ -184,22 +184,25 @@ a.room.door:hover .rn{border-color:#fff;color:#fff}
   border:var(--rule);box-shadow:6px 6px 0 var(--ink);padding:11px 16px;cursor:pointer}
 .gbtn:hover{background:var(--chrome)}
 .pshelves{border-top:var(--rule)}
-.pshelf{padding:clamp(16px,2vw,24px) clamp(18px,2.2vw,32px) clamp(18px,2.2vw,26px)}
-.pshelf+.pshelf{border-top:2px solid rgba(14,14,12,.14)}
-.pshelf h3{margin:0 0 14px;font-weight:800;font-stretch:70%;text-transform:uppercase;font-size:clamp(18px,1.6vw,22px)}
-.prow{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 12px}
-.pcard{flex:0 0 clamp(150px,15vw,188px);scroll-snap-align:start;text-decoration:none;border:var(--rule);background:var(--paper);
-  display:flex;flex-direction:column;box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
-.pcard:hover,.pcard:focus-visible{background:var(--chrome);transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.ptabs{display:flex;flex-wrap:wrap;border-bottom:var(--rule)}
+.ptabs .ptab{appearance:none;border:0;border-right:var(--rule);background:var(--paper);font:inherit;font-weight:800;
+  font-stretch:70%;text-transform:uppercase;font-size:clamp(13px,1.2vw,16px);padding:12px 16px;cursor:pointer;color:var(--ink)}
+.ptabs .ptab[aria-selected="true"]{background:var(--ultra);color:#fff}
+.ptabs .ptab:hover:not([aria-selected="true"]){background:var(--chrome)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(116px,13vw,150px),1fr));border-left:var(--rule);overflow:hidden}
+.pcard{text-decoration:none;border-right:var(--rule);border-bottom:var(--rule);margin:0 -3px -3px 0;background:var(--paper);
+  display:flex;flex-direction:column;min-width:0;transition:background .12s}
+.pcard:hover,.pcard:focus-visible{background:var(--chrome)}
+.pcard.hide{display:none}
 .pcard .im{aspect-ratio:4/3;overflow:hidden;border-bottom:var(--rule);background:var(--ultra)}
 .pcard .im img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1) contrast(1.1);transition:filter .3s}
 .pcard:hover .im img,.pcard:focus-visible .im img{filter:none}
-.pcard .tx{padding:10px 12px 12px;display:flex;flex-direction:column;gap:5px}
-.pcard .d{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--grey)}
-.pcard b{font-size:15px;line-height:1.2}
+.pcard .tx{padding:9px 11px 11px;display:flex;flex-direction:column;gap:4px}
+.pcard .d{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--grey)}
+.pcard b{font-size:13px;line-height:1.18}
 .pshelves.arriving .pcard .im img{visibility:hidden}
-.pshelves.arriving .pcard .tx,.pshelves.arriving h3{opacity:0}
-.pshelves .pcard .tx,.pshelves h3{transition:opacity .6s ease}
+.pshelves.arriving .pcard .tx{opacity:0}
+.pshelves .pcard .tx{transition:opacity .6s ease}
 .fly{position:fixed;z-index:60;object-fit:cover;border:2px solid var(--ink);pointer-events:none;
   transition:left .95s cubic-bezier(.5,0,.2,1),top .95s cubic-bezier(.5,0,.2,1),width .95s cubic-bezier(.5,0,.2,1),height .95s cubic-bezier(.5,0,.2,1),opacity .4s}
 
@@ -386,7 +389,7 @@ footer a{text-decoration:none;border-bottom:2px solid var(--ink)}
   </div>
   <div class="globe" id="globe" hidden>
     <div class="gstage" id="gstage" aria-hidden="true"></div>
-    <button class="gbtn" id="gbtn" type="button">Tap to shelve them</button>
+    <button class="gbtn" id="gbtn" type="button">Read →</button>
   </div>
   <div class="pshelves" id="pov-shelves"></div>
 </section>
@@ -557,6 +560,10 @@ fetch('data.json').then(r=>r.json()).then(D=>{
   const bySlug={};D.povs.forEach(p=>bySlug[p.s]=p);
   shelvesEl.querySelectorAll('.pcard').forEach(a=>{const p=bySlug[a.dataset.s];
     if(p)a.addEventListener('click',e=>{e.preventDefault();Reader.open(p,'povs')})});
+  const ptabs=[...shelvesEl.querySelectorAll('.ptab')],pcards=[...shelvesEl.querySelectorAll('.pcard')];
+  ptabs.forEach(tb=>tb.addEventListener('click',()=>{const sel=tb.dataset.s;
+    ptabs.forEach(x=>x.setAttribute('aria-selected',x===tb?'true':'false'));
+    pcards.forEach(c=>c.classList.toggle('hide',sel!=='All'&&c.dataset.shelf!==sel))}));
   const reduceM=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!reduceM&&location.hash!=='#povs'){
     globe.hidden=false;shelvesEl.hidden=true;
