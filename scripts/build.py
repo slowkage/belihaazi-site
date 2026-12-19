@@ -361,7 +361,11 @@ def _inject(fname, empty_tag, inner):
     s = open(p, encoding="utf-8").read()
     if empty_tag not in s:
         log("prerender: could not find", empty_tag, "in", fname); return
-    open(p, "w", encoding="utf-8").write(s.replace(empty_tag, empty_tag[:-6] + inner + "</div>"))
+    head = empty_tag.split(">", 1)[0]
+    close = "</" + head[1:].split(" ", 1)[0] + ">"   # the tag may be a div, ul, ol...
+    if not empty_tag.endswith(close):
+        log("prerender: unexpected closing tag for", empty_tag, "in", fname); return
+    open(p, "w", encoding="utf-8").write(s.replace(empty_tag, empty_tag[:-len(close)] + inner + close))
 
 def _date(i):
     return (MN[i["m"]] + " " if i.get("m") else "") + (str(i["y"]) if i.get("y") else "")
@@ -391,8 +395,14 @@ def prerender_pages(data):
     # utkarsh.html: POVs (all of them; only the default shelf is visible before the script takes over)
     shelves = data.get("shelves") or list(dict.fromkeys(p.get("shelf") for p in data["povs"]))
     first = shelves[0] if shelves else None
-    _inject("utkarsh.html", '<div class="cell cards" id="pov-cards"></div>',
-            "".join(_card(f"povs/{p['s']}/", p.get("img"), p["t"], _date(p), hidden=p.get("shelf") != first) for p in data["povs"]))
+    _inject("utkarsh.html", '<div class="cell povlist" id="pov-cards"></div>',
+            "".join(f'<a href="povs/{e(p["s"])}/"><span class="d">{e(_date(p))}</span>'
+                    f'<b>{e(p["t"])}</b><span class="sh">{e(p.get("shelf") or "")}</span></a>'
+                    for p in data["povs"]))
+    # the door preview: the three most recent, in the static HTML too
+    _inject("utkarsh.html", '<ul class="plist" id="pov-peek"></ul>',
+            "".join(f'<li><span class="d">{e(_date(p))}</span><b>{e(p["t"])}</b></li>'
+                    for p in data["povs"][:3]))
     # belihaazi.html: every room (poems visible, the rest hidden until their tab is opened)
     hi = lambda s: bool(re.search("[ऀ-ॿ]", s))
     out = [_card(f"poems/{i['s']}/", i.get("img"), i["t"], _date(i), hi=hi(i["t"])) for i in data["poems"]]
