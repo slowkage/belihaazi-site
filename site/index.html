@@ -69,12 +69,26 @@ a{color:inherit}
 
 /* the statement */
 .say{position:absolute;left:50%;bottom:clamp(26px,7vh,78px);transform:translateX(-50%);z-index:6;
-  width:min(680px,88vw);text-align:center;background:var(--paper);border:3px solid var(--ink);
-  box-shadow:12px 12px 0 var(--ink);padding:clamp(16px,2.4vw,26px);opacity:0}
-.say p{margin:0;font-size:clamp(17px,2.1vw,27px);font-weight:700;line-height:1.22;font-stretch:92%}
-.say p em{font-style:normal;background:var(--chrome);padding:0 5px}
-.say .sub{margin-top:9px;font-family:var(--mono);font-size:clamp(9px,.85vw,12px);letter-spacing:.05em;
-  text-transform:uppercase;color:var(--grey);font-weight:400}
+  width:min(680px,88vw);text-align:center;background:transparent;border:3px solid transparent;
+  box-shadow:0 0 0 transparent;padding:clamp(10px,1.6vw,18px);
+  transition:background .55s ease,border-color .55s ease,box-shadow .55s ease,padding .55s ease}
+.say p:not(.sub){margin:0;font-size:clamp(14px,1.5vw,19px);font-weight:400;line-height:1.3;font-stretch:100%;color:var(--grey);
+  transition:font-size .55s ease,font-weight .55s ease,color .55s ease}
+.say p:not(.sub) em{font-style:normal;background:transparent;padding:0 2px;transition:background .55s ease,padding .55s ease}
+.say .sub{margin-top:8px;font-family:var(--mono);font-size:clamp(9px,.8vw,11px);letter-spacing:.05em;
+  text-transform:uppercase;color:var(--grey);font-weight:400;opacity:0;transition:opacity .5s ease}
+.say.resolved{background:var(--paper);border-color:var(--ink);box-shadow:12px 12px 0 var(--ink);
+  padding:clamp(16px,2.4vw,26px)}
+.say.resolved p:not(.sub){font-size:clamp(17px,2.1vw,27px);font-weight:700;color:var(--ink);font-stretch:92%}
+.say.resolved p:not(.sub) em{background:var(--chrome);padding:0 5px}
+.say.resolved .sub{opacity:1}
+
+/* instrumentation: where you are in the move from noise to clarity */
+.pct{position:absolute;right:clamp(14px,3vw,34px);bottom:clamp(16px,4vh,34px);z-index:6;
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--grey);text-align:right;line-height:1.7}
+.pct b{display:block;font-weight:400;color:var(--ink);font-size:13px}
+.pct .bar{display:block;width:84px;height:3px;background:rgba(14,14,12,.16);margin-top:5px;margin-left:auto}
+.pct .bar i{display:block;height:100%;width:0;background:var(--ink)}
 .hint{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);z-index:6;font-family:var(--mono);
   font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey);transition:opacity .4s}
 
@@ -154,6 +168,11 @@ a{color:inherit}
       <p class="sub">Understanding humans, the systems they live in, and the context that influences it all</p>
     </div>
 
+    <div class="pct" aria-hidden="true">
+      <span id="pct-label">Noise</span><b id="pct-num">0%</b>
+      <span class="bar"><i id="pct-bar"></i></span>
+    </div>
+
     <span class="hint mono" id="hint">Scroll</span>
   </div>
 </section>
@@ -206,6 +225,8 @@ var scene=document.getElementById('scene'), stick=scene.querySelector('.stick'),
     qs=document.getElementById('qs'), cut=document.getElementById('cut'),
     lenses=[].slice.call(document.querySelectorAll('.lens')),
     say=document.getElementById('say'), hint=document.getElementById('hint'),
+    pctNum=document.getElementById('pct-num'), pctBar=document.getElementById('pct-bar'),
+    pctLabel=document.getElementById('pct-label'), lastPc=-1,
     cv=document.getElementById('plane'), cx=cv.getContext('2d');
 
 var W=0,H=0,items=[];
@@ -324,9 +345,15 @@ function draw(p){
   lenses.forEach(function(l,i){
     l.style.opacity=clamp((settle-i*0.07)*1.5,0,1);
   });
-  say.style.opacity=clamp((p-0.74)/0.16,0,1);
-  say.style.transform='translateX(-50%) translateY('+((1-clamp((p-0.74)/0.16,0,1))*14)+'px)';
+  if(p>0.72) say.classList.add('resolved'); else say.classList.remove('resolved');
   hint.style.opacity=clamp(1-p*7,0,1);
+  var pc=Math.round(p*100);
+  if(pc!==lastPc){
+    lastPc=pc;
+    pctNum.textContent=pc+'%';
+    pctBar.style.width=pc+'%';
+    pctLabel.textContent = p<0.30 ? 'Noise' : p<0.72 ? 'Sorting' : 'Clarity';
+  }
 }
 
 function progress(){
