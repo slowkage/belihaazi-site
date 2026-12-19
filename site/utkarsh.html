@@ -32,10 +32,10 @@ a{color:inherit}
 .c{font-stretch:62%;font-weight:800;text-transform:uppercase;letter-spacing:.01em;line-height:.95}
 
 /* top bar */
-.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;border:var(--rule);border-top:0;background:var(--black);color:var(--parch);overflow-x:auto}
-.bar a{display:flex;align-items:center;padding:12px 16px;border-right:3px solid #2A2A2C;text-decoration:none;white-space:nowrap}
-.bar .home{background:var(--parch);color:var(--black);font-weight:800;font-stretch:115%}
-.bar a:hover{background:var(--parch);color:var(--black)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;border:var(--rule);border-top:0;background:var(--paper);overflow-x:auto}
+.bar a{display:flex;align-items:center;padding:12px 16px;border-right:var(--rule);text-decoration:none;white-space:nowrap}
+.bar .home{background:var(--ink);color:var(--paper);font-weight:800;font-stretch:115%}
+.bar a:hover{background:var(--chrome)}
 .bar .night{margin-left:auto;border-right:0;border-left:var(--rule);background:var(--night);color:var(--chrome)}
 .bar .night:hover{background:var(--ultra);color:#fff}
 @media (max-width:760px){.bar .nav{display:none}}
@@ -49,7 +49,7 @@ a{color:inherit}
 .pt{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
 
 /* hero */
-.hero-t{grid-column:1/8;container-type:inline-size;background:var(--black);color:var(--parch)}
+.hero-t{grid-column:1/8;container-type:inline-size}
 .hero-t h1{margin:0 0 28px;font-size:clamp(40px,10.5cqi,96px)}
 .hero-t p{max-width:58ch;margin:0 0 18px;font-size:clamp(17px,1.35vw,20px)}
 .hero-t .arch{font-weight:800;font-stretch:100%}
@@ -58,10 +58,10 @@ a{color:inherit}
 .hero-t .ca-link{margin:-6px 0 22px}
 .hero-t .ca-link a{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--parch);text-decoration:none;border-bottom:1px solid rgba(230,226,214,.4)}
 .hero-t .ca-link a:hover{color:var(--chrome);border-color:var(--chrome)}
-.hero-p{grid-column:8/13;padding:0;min-height:420px;overflow:hidden;background:var(--black)}
-.hero-p figure{position:absolute;margin:0;left:12%;top:10%;width:62%;border:3px solid var(--parch);box-shadow:12px 12px 0 #2A2A2C;transform:rotate(-2deg)}
+.hero-p{grid-column:8/13;padding:0;min-height:420px;overflow:hidden}
+.hero-p figure{position:absolute;margin:0;left:12%;top:10%;width:62%;border:var(--rule);box-shadow:12px 12px 0 var(--ink);transform:rotate(-2deg)}
 .hero-p figure img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 20%}
-.hero-p figure figcaption{position:absolute;left:-3px;bottom:-3px;transform:translateY(100%);background:var(--parch);color:var(--black);padding:6px 10px}
+.hero-p figure figcaption{position:absolute;left:-3px;bottom:-3px;transform:translateY(100%);background:var(--ink);color:var(--paper);padding:6px 10px}
 .why{grid-column:1/6;background:var(--chrome)}
 .why p{margin:0;font-size:clamp(20px,1.9vw,28px);font-weight:700;line-height:1.15;font-stretch:90%}
 .why p + p{margin-top:12px;font-weight:400;font-size:17px;font-stretch:100%;line-height:1.4}
@@ -305,8 +305,7 @@ footer a{text-decoration:none;border-bottom:2px solid var(--ink)}
 <div class="grid">
   <section class="cell hero-t">
     <h1 class="x">Hi, I'm Utkarsh.</h1>
-    <p class="arch">I'm a context architect. I don't consult for optimisation; I consult for <em>clarity</em>.</p>
-    <p class="ca-link"><a href="https://1001stories.com/context-architecture.html">What context architecture is ↗</a></p>
+    <p class="arch">I'm a context architect (<a href="https://1001stories.com/context-architecture.html">find out about context architecture here</a>).</p>
     <p>I specialise in understanding human behaviour through a multidisciplinary lens. While formally trained in Psychology, with elements of social and neuropsychology, I lean towards uncovering the overlaps in systems theory and the unconscious mind, and how they affect our decision making.</p>
   </section>
   <div class="cell hero-p">
