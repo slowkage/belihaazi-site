@@ -395,13 +395,13 @@ def prerender_pages(data):
     # utkarsh.html: POVs (all of them; only the default shelf is visible before the script takes over)
     shelves = data.get("shelves") or list(dict.fromkeys(p.get("shelf") for p in data["povs"]))
     first = shelves[0] if shelves else None
-    _inject("utkarsh.html", '<div class="cell povlist" id="pov-cards"></div>',
-            "".join(f'<a href="povs/{e(p["s"])}/"><span class="d">{e(_date(p))}</span>'
-                    f'<b>{e(p["t"])}</b></a>'
-                    for p in data["povs"]))
-    # the shelf tiles, in the static HTML too
-    _inject("utkarsh.html", '<div class="shelves" id="pov-shelves"></div>',
-            "".join(f'<button type="button" aria-pressed="false">{e(k)}</button>' for k in shelves))
+    _inject("utkarsh.html", '<div class="pshelves" id="pov-shelves"></div>',
+            "".join(f'<div class="pshelf"><h3>{e(k)}</h3><div class="prow">' +
+                    "".join(f'<a class="pcard" href="povs/{e(p["s"])}/" data-s="{e(p["s"])}"><div class="im">'
+                            + (f'<img src="{e(p["img"])}" alt="" loading="lazy">' if p.get("img") else "")
+                            + f'</div><div class="tx"><span class="d">{e(_date(p))}</span><b>{e(p["t"])}</b></div></a>'
+                            for p in data["povs"] if p.get("shelf") == k)
+                    + '</div></div>' for k in shelves))
     # belihaazi.html: every room (poems visible, the rest hidden until their tab is opened)
     hi = lambda s: bool(re.search("[ऀ-ॿ]", s))
     out = [_card(f"poems/{i['s']}/", i.get("img"), i["t"], _date(i), hi=hi(i["t"])) for i in data["poems"]]
@@ -572,9 +572,7 @@ def main():
             "prose": writing("prose", "belihaazi/prose"),
             "poems": writing("poems", "belihaazi/poems")}
     art = load("art.json", {})
-    for k in data:
-        if k == "povs": continue   # Van Gogh belongs to belihaazi, not to the work
-        add_art(data[k], art)
+    for k in data: add_art(data[k], art)
 
     # talks
     talks = load("utkarsh/talks.json", [])
