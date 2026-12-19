@@ -572,7 +572,9 @@ def main():
             "prose": writing("prose", "belihaazi/prose"),
             "poems": writing("poems", "belihaazi/poems")}
     art = load("art.json", {})
-    for k in data: add_art(data[k], art)
+    for k in data:
+        if k == "povs": continue   # Van Gogh belongs to belihaazi, not to the work
+        add_art(data[k], art)
 
     # talks
     talks = load("utkarsh/talks.json", [])
