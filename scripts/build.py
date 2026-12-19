@@ -569,7 +569,7 @@ def main():
     talks = load("utkarsh/talks.json", [])
     for i, t in enumerate(talks):
         if t.get("poster"):
-            t["img"] = save_img(os.path.join(C, "utkarsh/talks", t["poster"]), f"img/talks/{i}.jpg", 480)
+            t["img"] = save_img(os.path.join(C, "utkarsh/talks", t["poster"]), f"img/talks/{slugify(os.path.splitext(t['poster'])[0])}.jpg", 480)
         if t.get("youtube"):
             data_ = get(f"https://i.ytimg.com/vi/{t['youtube']}/hqdefault.jpg")
             t["img"] = save_img(data_, f"img/talks/yt-{t['youtube']}.jpg", 480) if data_ else None
