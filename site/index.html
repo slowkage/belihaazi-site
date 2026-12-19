@@ -4,107 +4,343 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Utkarsh Singh × belihaazi</title>
-<meta name="description" content="Utkarsh Singh, context architect and behavioural scientist in India, and belihaazi, his pen name for poems, prose, spoken word and hip hop.">
+<meta name="description" content="Utkarsh Singh is a context architect in India. He does not consult for optimisation; he consults for clarity — cutting through the noise our own systems produce, through three lenses: humans, the systems they live in, and the context that shapes both. Writes as belihaazi.">
 <link rel="canonical" href="https://belihaazi.com/">
-<meta property="og:title" content="Utkarsh Singh × belihaazi"><meta property="og:description" content="Utkarsh Singh, context architect and behavioural scientist in India, and belihaazi, his pen name for poems, prose, spoken word and hip hop."><meta property="og:image" content="https://belihaazi.com/img/portrait.jpg"><meta property="og:url" content="https://belihaazi.com/"><meta property="og:type" content="website">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Utkarsh Singh × belihaazi"><meta name="twitter:description" content="Context architect, behavioural scientist, and writer."><meta name="twitter:image" content="https://belihaazi.com/img/portrait.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://belihaazi.com/#site","name":"belihaazi","alternateName":"Utkarsh Singh","url":"https://belihaazi.com/","author":{"@id":"https://belihaazi.com/utkarsh.html#person"}},{"@type":"Person","@id":"https://belihaazi.com/utkarsh.html#person","name":"Utkarsh Singh","alternateName":"belihaazi","jobTitle":"Context Architect & Strategist","description":"Context architect and behavioural scientist in India, at 1001 Stories. Writes poems, prose, spoken word and hip hop as belihaazi.","worksFor":{"@type":"Organization","name":"1001 Stories","url":"https://1001stories.com"},"url":"https://belihaazi.com/utkarsh.html","image":"https://belihaazi.com/img/portrait.jpg","sameAs":["https://linkedin.com/in/belihaazi","https://belihaazi.medium.com","https://instagram.com/belihaazi"]}]}</script>
+<meta property="og:title" content="Utkarsh Singh × belihaazi"><meta property="og:description" content="Utkarsh Singh is a context architect in India. He does not consult for optimisation; he consults for clarity — cutting through the noise our own systems produce, through three lenses: humans, the systems they live in, and the context that shapes both. Writes as belihaazi."><meta property="og:image" content="https://belihaazi.com/img/portrait.jpg"><meta property="og:url" content="https://belihaazi.com/"><meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Utkarsh Singh × belihaazi"><meta name="twitter:description" content="I don't consult for optimisation. I consult for clarity."><meta name="twitter:image" content="https://belihaazi.com/img/portrait.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://belihaazi.com/#site","name":"belihaazi","alternateName":"Utkarsh Singh","url":"https://belihaazi.com/","author":{"@id":"https://belihaazi.com/utkarsh.html#person"}},{"@type":"Person","@id":"https://belihaazi.com/utkarsh.html#person","name":"Utkarsh Singh","alternateName":"belihaazi","jobTitle":"Context Architect & Strategist","description":"Context architect in India, at 1001 Stories. Consults for clarity rather than optimisation: analysing the noise organisations produce, through humans, systems and context. Writes as belihaazi.","worksFor":{"@type":"Organization","name":"1001 Stories","url":"https://1001stories.com"},"url":"https://belihaazi.com/utkarsh.html","image":"https://belihaazi.com/img/portrait.jpg","sameAs":["https://linkedin.com/in/belihaazi","https://belihaazi.medium.com","https://instagram.com/belihaazi"]}]}</script>
 <link rel="alternate" type="application/rss+xml" title="Utkarsh Singh · belihaazi" href="/feed.xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png"><link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,700..900&family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Nastaliq+Urdu:wght@600&family=IBM+Plex+Mono:wght@400&display=swap">
 <style>
-/* Layout: two painted halves (wheatfield day, starry night) under raw black label blocks. Committed look, colors explicit. */
+/* The thesis: brushwork is the noise, the ruled grid is the clarity.
+   The landing moves from one to the other as you scroll. */
 :root{
-  --ink:#0E0E0C; --paper:#F6F6F2; --night:#07091A; --parch:#EDE4CC; --chrome:#F2C12E;
+  --ink:#0E0E0C; --paper:#F6F6F2; --night:#07091A; --parch:#EDE4CC; --chrome:#F2C12E; --ultra:#2743A8;
+  --grey:#5B5B55;
   --sans:"Archivo","Helvetica Neue",Arial,sans-serif;
   --verse:"Cormorant Garamond",Garamond,serif;
   --urdu:"Noto Nastaliq Urdu",serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
-  color-scheme:dark;
+  color-scheme:light;
 }
-html,body{height:100%}
-body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--sans)}
-.door{display:grid;grid-template-columns:1fr 1fr;min-height:100%;border:3px solid var(--ink);box-sizing:border-box}
-.side{position:relative;overflow:hidden;text-decoration:none;min-height:420px;display:block}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:4px solid var(--ultra);outline-offset:2px}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+
+/* the two names, on top, and nothing else */
+.top{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:stretch;
+  background:var(--paper);border-bottom:3px solid var(--ink)}
+.top a{display:flex;align-items:center;padding:13px 20px;text-decoration:none;font-family:var(--mono);
+  font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.top a:first-child{font-weight:700}
+.top a:last-child{border-left:3px solid var(--ink)}
+.top a:hover{background:var(--chrome)}
+
+/* the plane */
+.scene{position:relative;height:340vh}
+.stick{position:sticky;top:0;height:100vh;overflow:hidden}
+#plane{position:absolute;inset:0;width:100%;height:100%}
+.figure{position:absolute;left:50%;top:62%;transform:translate(-50%,-100%);z-index:4;pointer-events:none}
+.figure svg{display:block;width:clamp(26px,3.2vw,44px);height:auto}
+
+/* the questions: noise */
+.qs{position:absolute;inset:0;z-index:3;pointer-events:none}
+.q{position:absolute;left:0;top:0;font-family:var(--verse);font-style:italic;
+  font-size:clamp(13px,1.45vw,21px);line-height:1.1;white-space:nowrap;color:var(--ink);
+  will-change:transform,opacity}
+
+/* the cut */
+.cut{position:absolute;left:0;top:50%;height:3px;width:0;background:var(--ink);z-index:5;transform:translateY(-50%)}
+.cut::after{content:"";position:absolute;right:0;top:-9px;width:3px;height:21px;background:var(--chrome)}
+
+/* the three lenses */
+.lenses{position:absolute;left:0;right:0;top:0;bottom:0;z-index:4;display:grid;
+  grid-template-columns:repeat(3,1fr);align-content:start;
+  padding:clamp(84px,13vh,150px) clamp(14px,4vw,64px) 0;pointer-events:none}
+.lens{text-align:center;opacity:0}
+.lens b{display:inline-block;font-weight:900;font-stretch:112%;text-transform:uppercase;letter-spacing:.01em;
+  font-size:clamp(15px,2.3vw,30px);background:var(--ink);color:var(--paper);padding:5px 12px}
+.lens span{display:block;margin-top:9px;font-family:var(--mono);font-size:clamp(8px,.78vw,11px);
+  letter-spacing:.05em;text-transform:uppercase;color:var(--grey);line-height:1.45}
+
+/* the statement */
+.say{position:absolute;left:50%;bottom:clamp(26px,7vh,78px);transform:translateX(-50%);z-index:6;
+  width:min(680px,88vw);text-align:center;background:var(--paper);border:3px solid var(--ink);
+  box-shadow:12px 12px 0 var(--ink);padding:clamp(16px,2.4vw,26px);opacity:0}
+.say p{margin:0;font-size:clamp(17px,2.1vw,27px);font-weight:700;line-height:1.22;font-stretch:92%}
+.say p em{font-style:normal;background:var(--chrome);padding:0 5px}
+.say .sub{margin-top:9px;font-family:var(--mono);font-size:clamp(9px,.85vw,12px);letter-spacing:.05em;
+  text-transform:uppercase;color:var(--grey);font-weight:400}
+.hint{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);z-index:6;font-family:var(--mono);
+  font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey);transition:opacity .4s}
+
+/* after the scene: what this means, then the two doors */
+.read{max-width:1320px;margin-inline:auto;padding:clamp(40px,8vh,96px) clamp(16px,5vw,64px) 0}
+.read .lead{font-size:clamp(19px,2.1vw,28px);line-height:1.38;font-weight:700;font-stretch:92%;max-width:30ch;margin:0}
+.read .body{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:clamp(18px,2.6vw,38px);margin-top:clamp(20px,3vw,38px)}
+.read .body p{margin:0;line-height:1.55;max-width:46ch}
+.read .body p b{font-stretch:88%}
+
+/* doors */
+.door{display:grid;grid-template-columns:1fr 1fr;margin-top:clamp(40px,8vh,96px);
+  border:3px solid var(--ink);border-bottom:0}
+.side{position:relative;overflow:hidden;text-decoration:none;min-height:min(56vh,440px);display:block}
 .side + .side{border-left:3px solid var(--ink)}
 .side .pt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .blk{position:absolute;border:3px solid var(--ink);padding:10px 16px}
-.mono{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
-.day .name{left:6%;top:8%;background:var(--paper);color:var(--ink);font-stretch:125%;font-weight:900;text-transform:uppercase;font-size:clamp(40px,6.4vw,96px);line-height:.9;letter-spacing:-.02em;padding:12px 18px 16px}
-.day .role{left:6%;top:calc(8% + clamp(78px,9.6vw,140px));background:var(--ink);color:var(--chrome)}
-.night .name{right:6%;top:8%;background:var(--night);color:var(--parch);border-color:var(--parch);font-family:var(--verse);font-style:italic;font-weight:500;font-size:clamp(48px,7vw,110px);line-height:1;padding:4px 20px 14px}
-.night .ur{right:6%;top:calc(8% + clamp(84px,10.4vw,150px));background:var(--chrome);color:var(--night);font-family:var(--urdu);font-size:clamp(22px,2.6vw,34px);line-height:1.9;padding:0 16px;direction:rtl}
-.go{bottom:6%;background:var(--ink);color:var(--paper);transition:background .2s,color .2s}
-.day .go{left:6%}.night .go{right:6%;border-color:var(--parch);background:var(--night);color:var(--parch)}
+.day .name{left:7%;top:10%;background:var(--paper);color:var(--ink);font-stretch:125%;font-weight:900;
+  text-transform:uppercase;font-size:clamp(34px,5vw,76px);line-height:.9;letter-spacing:-.02em;padding:11px 17px 15px}
+.day .role{left:7%;top:calc(10% + clamp(66px,7.6vw,112px));background:var(--ink);color:var(--chrome)}
+.night .name{right:7%;top:10%;background:var(--night);color:var(--parch);border-color:var(--parch);
+  font-family:var(--verse);font-style:italic;font-weight:500;font-size:clamp(40px,5.6vw,88px);line-height:1;padding:4px 18px 12px}
+.night .ur{right:7%;top:calc(10% + clamp(72px,8.4vw,122px));background:var(--chrome);color:var(--night);
+  font-family:var(--urdu);font-size:clamp(20px,2.3vw,30px);line-height:1.9;padding:0 15px;direction:rtl}
+.go{bottom:8%;background:var(--ink);color:var(--paper);transition:background .2s,color .2s}
+.day .go{left:7%}.night .go{right:7%;border-color:var(--parch);background:var(--night);color:var(--parch)}
 .side:hover .go,.side:focus-visible .go{background:var(--chrome);color:var(--ink)}
-.side:focus-visible{outline:4px solid var(--chrome);outline-offset:-8px}
-@media (max-width:720px){.door{grid-template-columns:1fr}.side{min-height:50vh;min-height:50svh}.side + .side{border-left:0;border-top:3px solid var(--ink)}}
+@media (max-width:760px){.q{font-size:11px;line-height:1.25}.lens span{font-size:8px}}
+@media (max-width:720px){
+  .door{grid-template-columns:1fr}
+  .side{min-height:44vh}
+  .side + .side{border-left:0;border-top:3px solid var(--ink)}
+}
 
-.strip{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--ink);color:var(--parch);border-top:3px solid var(--ink)}
+.strip{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center;
+  padding:14px 18px;background:var(--ink);color:var(--parch)}
 .strip p{margin:0;line-height:1.5}
 .strip nav{display:flex;flex-wrap:wrap;gap:6px 16px}
 .strip a{color:var(--parch);text-decoration:none;border-bottom:1px solid currentColor}
 .strip a:hover{color:var(--chrome)}
-/* auto-redirect transition */
-.door{transition:grid-template-columns .7s cubic-bezier(.4,0,.2,1)}
-.side{transition:opacity .5s}
-.door.go-day{grid-template-columns:1fr 0fr}
-.door.go-day .night{opacity:0;pointer-events:none;min-height:0;overflow:hidden}
-.progress{position:fixed;bottom:0;left:0;height:3px;background:var(--chrome);width:0;z-index:50;transition:opacity .3s}
-.progress.run{animation:fill 3.7s linear forwards}
-@keyframes fill{to{width:100%}}
-@media (max-width:720px){.door.go-day{grid-template-columns:1fr}}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* without JS the scene still reads */
+.no-js .scene{height:auto}.no-js .stick{position:static;height:auto;padding:120px 0 60px}
+.no-js .lens,.no-js .say{opacity:1}
 </style>
 </head>
-<body data-nofab>
+<body>
+<nav class="top">
+  <a href="utkarsh.html">Utkarsh Singh</a>
+  <a href="belihaazi.html">belihaazi</a>
+</nav>
 
-<main class="door">
-  <a class="side day" href="utkarsh.html">
-    <canvas class="pt" data-paint='{"still":"paint/door-day.webp","palette":"wheat","seed":5,"vortices":[[0.75,0.3,0.25,1],[0.25,0.75,0.3,-1]],"gap":8}' aria-hidden="true"></canvas>
-    <span class="blk name">Utkarsh</span>
-    <span class="blk role mono">Context architect</span>
-    <span class="blk go mono">Enter →</span>
-  </a>
-  <a class="side night" href="belihaazi.html">
-    <canvas class="pt" data-paint='{"still":"paint/door-night.webp","palette":"night","seed":42,"vortices":[[0.3,0.35,0.2,1],[0.6,0.5,0.15,-1],[0.85,0.8,0.1,1]],"gap":7,"animate":true}' aria-hidden="true"></canvas>
-    <span class="blk name">belihaazi</span>
-    <span class="blk ur" lang="ur">بے لحاظ</span>
-    <span class="blk go mono">Enter →</span>
-  </a>
-</main>
+<section class="scene" id="scene" aria-label="From noise to clarity">
+  <div class="stick">
+    <canvas id="plane" aria-hidden="true"></canvas>
+
+    <div class="qs" id="qs" aria-hidden="true"></div>
+
+    <div class="figure" aria-hidden="true">
+      <svg viewBox="0 0 24 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="7" r="5.2" fill="#0E0E0C"/>
+        <path d="M12 13.5c-4 0-6.6 2.4-6.6 6.2v12.4c0 1.2.9 2 2 2h1.1V52c0 1.4 1 2.4 2.3 2.4s2.3-1 2.3-2.4V34.1h1.8V52c0 1.4 1 2.4 2.3 2.4s2.3-1 2.3-2.4V34.1h1.1c1.1 0 2-.8 2-2V19.7c0-3.8-2.6-6.2-6.6-6.2z" fill="#0E0E0C"/>
+      </svg>
+    </div>
+
+    <div class="cut" id="cut" aria-hidden="true"></div>
+
+    <div class="lenses" id="lenses">
+      <div class="lens"><b>Humans</b><span>What people actually do,<br>not what they say</span></div>
+      <div class="lens"><b>Systems</b><span>What has been built<br>around them</span></div>
+      <div class="lens"><b>Context</b><span>What makes it mean<br>something, here</span></div>
+    </div>
+
+    <div class="say" id="say">
+      <p>I don't consult for optimisation.<br>I consult for <em>clarity</em>.</p>
+      <p class="sub">Understanding humans, the systems they live in, and the context that influences it all</p>
+    </div>
+
+    <span class="hint mono" id="hint">Scroll</span>
+  </div>
+</section>
+
+<section class="read">
+  <p class="lead">Every system we built to reach our goals now produces the noise that hides them.</p>
+  <div class="body">
+    <p>Tech, media, business, production, consumption — each branch added signal, and each added far more noise. Today, more than at any point before, noise sits between us and the world we want. It is also the bottleneck that stops us from seeing our own goals clearly, and what reaching them would actually take.</p>
+    <p>Leaders in NGOs, in businesses, in product teams all arrive at the same two questions. <b>What does progress mean here, and how do we get there?</b> Every tool and every discipline is available. The hard part is knowing which to use, and what for.</p>
+    <p>That is the work: take the noise seriously, analyse it, and put absolute clarity on the table. It is done through three lenses at once — the humans, the systems they live inside, and the context that shapes both.</p>
+  </div>
+
+  <main class="door">
+    <a class="side day" href="utkarsh.html">
+      <canvas class="pt" data-paint='{"still":"paint/door-day.webp","palette":"wheat","seed":5,"vortices":[[0.75,0.3,0.25,1],[0.25,0.75,0.3,-1]],"gap":8}' aria-hidden="true"></canvas>
+      <span class="blk name">Utkarsh</span>
+      <span class="blk role mono">The work</span>
+      <span class="blk go mono">Talks, POVs, frameworks →</span>
+    </a>
+    <a class="side night" href="belihaazi.html">
+      <canvas class="pt" data-paint='{"still":"paint/door-night.webp","palette":"night","seed":42,"vortices":[[0.3,0.35,0.2,1],[0.6,0.5,0.15,-1],[0.85,0.8,0.1,1]],"gap":7,"animate":true}' aria-hidden="true"></canvas>
+      <span class="blk name">belihaazi</span>
+      <span class="blk ur" lang="ur">بے لحاظ</span>
+      <span class="blk go mono">Poems, prose, spoken word →</span>
+    </a>
+  </main>
+</section>
+
 <footer class="strip mono">
   <p>Utkarsh Singh · Context architect and behavioural scientist at 1001 Stories, India · Writes as belihaazi</p>
   <nav aria-label="Sections"><a href="utkarsh.html#talks">Talks</a><a href="utkarsh.html#povs">POVs</a><a href="utkarsh.html#work">Frameworks &amp; reports</a><a href="belihaazi.html">Poems &amp; prose</a><a href="prose/why-belihaazi/">Why belihaazi</a></nav>
 </footer>
-<div class="progress" id="prog"></div>
+
 <script src="paint.js"></script>
 <script>
 (function(){
-  var door=document.querySelector('.door'), prog=document.getElementById('prog'), done=false;
-  var tid=setTimeout(go, 3700);
-  prog.classList.add('run');
+var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function cancel(){
-    if(done) return;
-    clearTimeout(tid); done=true;
-    prog.style.opacity='0';
-    setTimeout(function(){prog.remove()},300);
-  }
-  function go(){
-    if(done) return; done=true;
-    prog.style.opacity='0';
-    door.classList.add('go-day');
-    setTimeout(function(){ window.location.href='utkarsh.html'; }, 700);
-  }
+// Each question belongs to one lens. In the noise they drift; clarity sorts them.
+var QS = [
+  ['What do they actually do?',0], ['Who are we serving?',0],
+  ['Why don\u2019t they use it?',0], ['What do they believe?',0],
+  ['What are we optimising for?',1], ['Why did nothing change?',1],
+  ['Who does this reward?',1], ['Where does it break?',1],
+  ['Does this hold outside the metro?',2], ['Why there and not here?',2],
+  ['What does progress mean?',2], ['Whose 2026 is this?',2]
+];
 
-  // any deliberate interaction cancels
-  door.addEventListener('click', function(e){
-    cancel();
-    // let the <a> navigate normally
+var scene=document.getElementById('scene'), stick=scene.querySelector('.stick'),
+    qs=document.getElementById('qs'), cut=document.getElementById('cut'),
+    lenses=[].slice.call(document.querySelectorAll('.lens')),
+    say=document.getElementById('say'), hint=document.getElementById('hint'),
+    cv=document.getElementById('plane'), cx=cv.getContext('2d');
+
+var W=0,H=0,items=[];
+function build(){
+  qs.innerHTML=''; items=[];
+  QS.forEach(function(q,i){
+    var el=document.createElement('div'); el.className='q'; el.textContent=q[0];
+    qs.appendChild(el);
+    items.push({el:el, lens:q[1], idx:i,
+      // where it drifts in the noise
+      nx:0, ny:0, vx:(Math.random()-.5)*.3, vy:(Math.random()-.5)*.22,
+      seedx:Math.random()*6.28, seedy:Math.random()*6.28});
   });
-  document.addEventListener('keydown', cancel);
-  // touch means they're choosing
-  door.addEventListener('touchstart', cancel, {passive:true});
+  layout();
+}
+function layout(){
+  W=stick.clientWidth; H=stick.clientHeight;
+  var narrow = W<760;
+  // on a narrow screen the questions wrap inside their column instead of running off it
+  items.forEach(function(o){
+    if(narrow){ o.el.style.whiteSpace='normal'; o.el.style.width=Math.floor(W/3-14)+'px'; o.el.style.textAlign='center'; }
+    else { o.el.style.whiteSpace='nowrap'; o.el.style.width=''; o.el.style.textAlign=''; }
+  });
+  var d=devicePixelRatio||1; cv.width=W*d; cv.height=H*d; cx.setTransform(d,0,0,d,0,0);
+  items.forEach(function(o,i){
+    var w=o.el.offsetWidth||180;
+    // scatter, but never across the middle where the figure stands
+    var leftSide = i%2===0;
+    var pad=16;
+    o.nx = leftSide ? pad+Math.random()*Math.max(30,(W*0.42-w-pad))
+                    : Math.min(W-w-pad, W*0.58+Math.random()*Math.max(30,(W*0.42-w-pad)));
+    o.ny = pad+46+Math.random()*Math.max(60,(H-170));
+    // where clarity puts it: a column under its lens
+    var col=o.lens, row=Math.floor(i/3);
+    o.tx = (W/3)*col + (W/3)/2;
+    o.ty = 0;
+  });
+  // give each lens its own stack of rows
+  var per=[[],[],[]];
+  items.forEach(function(o){ per[o.lens].push(o); });
+  var rowGap = narrow ? Math.max(42,H*0.072) : Math.max(24,H*0.056);
+  var rowTop = narrow ? H*0.235 : H*0.255;
+  per.forEach(function(list,col){
+    list.forEach(function(o,r){
+      var w=o.el.offsetWidth||180;
+      o.tx = narrow ? (W/3)*col+7 : (W/3)*col + ((W/3)-w)/2;
+      o.ty = rowTop + r*rowGap;
+    });
+  });
+}
+function lerp(a,b,t){return a+(b-a)*t}
+function clamp(v,a,b){return v<a?a:v>b?b:v}
+
+var t=0;
+function draw(p){
+  // p: 0 = pure noise, 1 = pure clarity
+  var clarity = clamp((p-0.34)/0.30, 0, 1);
+  var cutP    = clamp((p-0.30)/0.26, 0, 1);
+  var settle  = clamp((p-0.52)/0.28, 0, 1);
+
+  // --- the plane: wavy brushstrokes that straighten into a ruled grid ---
+  cx.clearRect(0,0,W,H);
+  var hz=H*0.58, vpx=W/2, wob=(1-clarity);
+  cx.lineWidth=1;
+  // receding lines
+  for(var i=-9;i<=9;i++){
+    cx.beginPath();
+    var endx=vpx+i*(W/7);
+    for(var s=0;s<=1.001;s+=0.05){
+      var x=lerp(vpx,endx,s*s), y=lerp(hz,H+40,s*s);
+      x+=Math.sin(s*7+t*0.8+i)*18*wob*s;
+      s===0?cx.moveTo(x,y):cx.lineTo(x,y);
+    }
+    cx.strokeStyle='rgba(14,14,12,'+(0.07+clarity*0.1)+')'; cx.stroke();
+  }
+  // cross lines
+  for(var r=1;r<=8;r++){
+    var f=Math.pow(r/8,2.1), y=lerp(hz,H+40,f);
+    cx.beginPath();
+    for(var x=0;x<=W;x+=12){
+      var yy=y+Math.sin(x*0.009+t*0.7+r)*12*wob;
+      x===0?cx.moveTo(x,yy):cx.lineTo(x,yy);
+    }
+    cx.strokeStyle='rgba(14,14,12,'+(0.06+clarity*0.09)+')'; cx.stroke();
+  }
+  // horizon
+  cx.beginPath();
+  for(var x2=0;x2<=W;x2+=10){
+    var yh=hz+Math.sin(x2*0.006+t*0.5)*9*wob;
+    x2===0?cx.moveTo(x2,yh):cx.lineTo(x2,yh);
+  }
+  cx.strokeStyle='rgba(14,14,12,'+(0.22+clarity*0.6)+')';
+  cx.lineWidth=1+clarity*2; cx.stroke();
+
+  // --- the cut ---
+  cut.style.width=(cutP*W)+'px';
+  cut.style.top=(hz-H*0.06)+'px';
+  cut.style.opacity=cutP>0 && settle<1 ? 1 : (settle>=1?0:0);
+
+  // --- questions ---
+  items.forEach(function(o,i){
+    if(settle<1){
+      o.nx+=o.vx; o.ny+=o.vy;
+      var w=o.el.offsetWidth||180;
+      if(o.nx<10||o.nx>W-w-10)o.vx*=-1;
+      if(o.ny<34||o.ny>H-40)o.vy*=-1;
+    }
+    var x=lerp(o.nx,o.tx,settle), y=lerp(o.ny,o.ty,settle);
+    var drift=(1-settle)*Math.sin(t+o.seedx)*4;
+    o.el.style.transform='translate('+(x+drift).toFixed(1)+'px,'+y.toFixed(1)+'px)';
+    // noise fades as clarity rises, but the questions never vanish: they get ordered
+    o.el.style.opacity=(0.34+(1-clarity)*0.18+settle*0.5).toFixed(3);
+    o.el.style.color = settle>0.6 ? 'var(--ink)' : 'var(--grey)';
+  });
+
+  lenses.forEach(function(l,i){
+    l.style.opacity=clamp((settle-i*0.07)*1.5,0,1);
+  });
+  say.style.opacity=clamp((p-0.74)/0.16,0,1);
+  say.style.transform='translateX(-50%) translateY('+((1-clamp((p-0.74)/0.16,0,1))*14)+'px)';
+  hint.style.opacity=clamp(1-p*7,0,1);
+}
+
+function progress(){
+  var r=scene.getBoundingClientRect();
+  var total=scene.offsetHeight-stick.offsetHeight;
+  return clamp((-r.top)/(total||1),0,1);
+}
+var raf=null;
+function frame(){ t+=0.01; draw(progress()); raf=requestAnimationFrame(frame); }
+
+build();
+addEventListener('resize',function(){layout()});
+if(reduce){ draw(1); }
+else { frame(); }
 })();
 </script>
 </body>
