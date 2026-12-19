@@ -177,6 +177,7 @@ a.room.door:hover .rn{border-color:#fff;color:#fff}
 .gi{position:absolute;left:0;top:0;width:76px;height:76px;border:2px solid var(--ink);background:var(--ultra);
   overflow:hidden;will-change:transform,opacity,filter}
 .gi img{width:100%;height:100%;object-fit:cover;display:block}
+.gi.back img{filter:grayscale(1)}
 .gi .gl{display:grid;place-items:center;width:100%;height:100%;color:#fff;font-weight:900;font-stretch:80%;font-size:22px}
 .gbtn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2000;appearance:none;font:inherit;
   font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:var(--paper);
@@ -564,15 +565,18 @@ fetch('data.json').then(r=>r.json()).then(D=>{
       const el=document.createElement('div');el.className='gi';
       el.innerHTML=p.img?`<img src="${p.img}" alt="" loading="lazy">`:`<span class="gl">${esc(p.t.charAt(0))}</span>`;
       stage.appendChild(el);return {p,el,x:Math.cos(f)*r,y,z:Math.sin(f)*r}});
-    let ang=0,run=true,shelved=false,vis=true;
+    let ang=0,run=true,shelved=false,vis=true,tick=0;
+    const LITE=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4||innerWidth<760;
     function spin(){
       if(shelved)return;
-      if(vis){ang+=.0026;
+      tick++;
+      if(vis&&(!LITE||tick%2===0)){ang+=LITE?.0052:.0026;
         const W=globe.clientWidth,H=globe.clientHeight,R=Math.min(W*.42,H*.4),cx=W/2,cy=H/2,ca=Math.cos(ang),sa=Math.sin(ang),tl=.32,ct=Math.cos(tl),st=Math.sin(tl);
         pts.forEach(o=>{const x=o.x*ca+o.z*sa,z1=-o.x*sa+o.z*ca,y=o.y*ct-z1*st,z=o.y*st+z1*ct,d=(z+1)/2,sc=.45+.6*d;
-          o.el.style.transform=`translate(${(cx+x*R-38).toFixed(1)}px,${(cy+y*R-38).toFixed(1)}px) scale(${sc.toFixed(3)})`;
-          o.el.style.opacity=(.22+.78*d).toFixed(2);o.el.style.zIndex=Math.round(d*1000);
-          o.el.style.filter=`grayscale(${(1-d).toFixed(2)})`})}
+          o.el.style.transform=`translate3d(${(cx+x*R-38).toFixed(1)}px,${(cy+y*R-38).toFixed(1)}px,0) scale(${sc.toFixed(3)})`;
+          o.el.style.opacity=(.22+.78*d).toFixed(2);
+          const zi=Math.round(d*40);if(zi!==o.zi){o.zi=zi;o.el.style.zIndex=zi}
+          const back=d<.45;if(back!==o.back){o.back=back;o.el.classList.toggle('back',back)}})}
       requestAnimationFrame(spin)}
     requestAnimationFrame(spin);
     if('IntersectionObserver' in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(globe);

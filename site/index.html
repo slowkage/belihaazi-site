@@ -47,9 +47,12 @@ a{color:inherit}
 /* ---------- the wheel ---------- */
 .scene{position:relative;height:200vh}
 .stick{position:sticky;top:0;height:100vh;overflow:hidden}
-svg.rig{position:absolute;left:0;top:44px;width:100%;height:calc(100% - 44px);overflow:visible;
+.rigwrap{position:absolute;left:0;top:44px;width:100%;height:calc(100% - 44px);
   transform-origin:50% 74%;transition:transform 2.2s cubic-bezier(.4,0,.2,1)}
-.stick.settled svg.rig{transform:scale(.8) translateY(9%)}
+.stick.settled .rigwrap{transform:scale(.8) translateY(9%)}
+.rigwrap svg.layer{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.wheelbox{position:absolute;left:0;top:0;will-change:transform;transform-origin:50% 50%}
+.wheelbox svg{display:block;width:100%;height:100%;overflow:visible}
 .lede{position:absolute;left:50%;top:clamp(98px,13vh,130px);transform:translateX(-50%);z-index:5;width:min(1000px,92vw);
   text-align:center;margin:0;font-size:clamp(19px,2.2vw,30px);line-height:1.2;font-weight:900;font-stretch:96%;color:var(--ink);transition:opacity 1s ease}
 .lede b{color:var(--parch);font-weight:700}
@@ -164,35 +167,43 @@ svg.rig{position:absolute;left:0;top:44px;width:100%;height:calc(100% - 44px);ov
 
 <section class="scene" id="scene" aria-label="It is easy to lose direction in a world full of noise: a tired hamster in a wheel of noise. Another hamster stops it, and the two look at the wheel together. Time for clarity.">
   <div class="stick">
-    <svg class="rig" id="rig" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-      <defs>
-        <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-          <stop offset="0" stop-color="#F2B90F" stop-opacity=".26"/>
-          <stop offset=".35" stop-color="#F2B90F" stop-opacity=".09"/>
-          <stop offset="1" stop-color="#F2B90F" stop-opacity="0"/>
-        </radialGradient>
-        <filter id="gblur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur id="gb" stdDeviation="1.8"/></filter>
-        <path id="ring" d="M 520 300 m -183 0 a 183 183 0 1 1 366 0 a 183 183 0 1 1 -366 0"/>
-      </defs>
-      <ellipse cx="600" cy="520" rx="760" ry="210" fill="url(#glow)"/>
-      <g id="plane" fill="none" stroke="#0E0E0C"></g>
-      <path id="horizon" fill="none" stroke="#0E0E0C"/>
-      <g id="goals" fill="#0E0E0C" font-family="Archivo, Helvetica Neue, Arial, sans-serif" font-weight="800" text-anchor="middle"></g>
-      <g stroke="#0E0E0C" stroke-width="3" fill="none" opacity=".55">
-        <path d="M520 300 L392 520 M520 300 L648 520"/>
-        <path d="M360 520 L424 520 M616 520 L680 520"/>
-      </g>
-      <g id="wheel">
-        <circle cx="520" cy="300" r="200" fill="none" stroke="#0E0E0C" stroke-width="3"/>
-        <circle cx="520" cy="300" r="168" fill="none" stroke="#0E0E0C" stroke-width="1.5" opacity=".6"/>
-        <g id="spokes" stroke="#0E0E0C" stroke-width="1.4" opacity=".3"></g>
-        <text font-family="IBM Plex Mono, monospace" font-size="12.5" letter-spacing="1.1" fill="#0E0E0C">
-          <textPath href="#ring" textLength="1140" lengthAdjust="spacing">MEDIA · TRENDS · OPINIONS · HACKS · INTENTION–ACTION GAP · TRICKS · CONFUSION · MISALIGNMENTS · BOTTLENECKS · HOT TAKES · URGENCY · </textPath>
-        </text>
-      </g>
-      <circle cx="520" cy="300" r="10" fill="#0E0E0C"/>
-      <g id="hams"></g>
-    </svg>
+    <div class="rigwrap" id="rigwrap">
+      <!-- still layer: drawn once, repainted only while the wheel stops -->
+      <svg class="layer" id="bg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#F2B90F" stop-opacity=".26"/>
+            <stop offset=".35" stop-color="#F2B90F" stop-opacity=".09"/>
+            <stop offset="1" stop-color="#F2B90F" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="gblur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="1.8"/></filter>
+        </defs>
+        <ellipse cx="600" cy="520" rx="760" ry="210" fill="url(#glow)"/>
+        <g id="pw" fill="none" stroke="#0E0E0C"></g>
+        <g id="ps" fill="none" stroke="#0E0E0C" opacity="0"></g>
+        <g id="gf" fill="#0E0E0C" filter="url(#gblur)" opacity=".22" font-family="Archivo, Helvetica Neue, Arial, sans-serif" font-weight="800" text-anchor="middle"></g>
+        <g id="gc" fill="#0E0E0C" opacity="0" font-family="Archivo, Helvetica Neue, Arial, sans-serif" font-weight="800" text-anchor="middle"></g>
+        <g stroke="#0E0E0C" stroke-width="3" fill="none" opacity=".55">
+          <path d="M520 300 L392 520 M520 300 L648 520"/>
+          <path d="M360 520 L424 520 M616 520 L680 520"/>
+        </g>
+      </svg>
+      <!-- the wheel: its own layer, turned by the GPU, never repainted -->
+      <div class="wheelbox" id="wheelbox" aria-hidden="true">
+        <svg viewBox="312 92 416 416">
+          <defs><path id="ring" d="M 520 300 m -183 0 a 183 183 0 1 1 366 0 a 183 183 0 1 1 -366 0"/></defs>
+          <circle cx="520" cy="300" r="200" fill="none" stroke="#0E0E0C" stroke-width="3"/>
+          <circle cx="520" cy="300" r="168" fill="none" stroke="#0E0E0C" stroke-width="1.5" opacity=".6"/>
+          <g id="spokes" stroke="#0E0E0C" stroke-width="1.4" opacity=".3"></g>
+          <text font-family="IBM Plex Mono, monospace" font-size="12.5" letter-spacing="1.1" fill="#0E0E0C">
+            <textPath href="#ring" textLength="1140" lengthAdjust="spacing">MEDIA · TRENDS · OPINIONS · HACKS · INTENTION–ACTION GAP · TRICKS · CONFUSION · MISALIGNMENTS · BOTTLENECKS · HOT TAKES · URGENCY · </textPath>
+          </text>
+          <circle cx="520" cy="300" r="10" fill="#0E0E0C"/>
+        </svg>
+      </div>
+      <!-- the hamsters: the only thing redrawn each frame -->
+      <svg class="layer" id="fg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g id="hams"></g></svg>
+    </div>
 
     <p class="lede" id="lede">It is easy to lose direction in a world full of noise.</p>
     <button class="stopbtn" id="stop" type="button">■ Stop</button>
@@ -250,7 +261,7 @@ svg.rig{position:absolute;left:0;top:44px;width:100%;height:calc(100% - 44px);ov
   <div class="inner"><h2>The work</h2><p>Talks, POVs, frameworks, reports, and the fieldwork behind them.</p><span class="go">Enter →</span></div>
 </a>
 <a class="dr b" href="belihaazi.html">
-  <canvas class="vgc" data-paint='{"still":"paint/door-night.webp","palette":"night","seed":42,"vortices":[[0.3,0.35,0.2,1],[0.6,0.5,0.15,-1],[0.85,0.8,0.1,1]],"gap":7,"animate":true}' aria-hidden="true"></canvas>
+  <canvas class="vgc" data-paint='{"still":"paint/door-night.webp","palette":"night","seed":42,"vortices":[[0.3,0.35,0.2,1],[0.6,0.5,0.15,-1],[0.85,0.8,0.1,1]],"gap":7}' aria-hidden="true"></canvas>
   <div class="inner"><h2>Inside the mind of belihaazi</h2><p>Outside work, I go by the pen name belihaazi, an alter ego that seeded my creative &amp; critical thinking.</p><span class="ur" lang="ur">بے لحاظ</span><span class="go">Enter →</span></div>
 </a>
 
@@ -267,7 +278,7 @@ svg.rig{position:absolute;left:0;top:44px;width:100%;height:calc(100% - 44px);ov
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var NS='http://www.w3.org/2000/svg',CX=520,CY=300,RIN=168,GROUND=520,SC=1.2;
 var $=function(id){return document.getElementById(id)};
-var rig=$('rig'),wheel=$('wheel'),plane=$('plane'),horizon=$('horizon'),hamsG=$('hams'),
+var bgS=$('bg'),fgS=$('fg'),wheelbox=$('wheelbox'),hamsG=$('hams'),
     btn=$('stop'),say=$('say'),lede=$('lede'),hint=$('hint'),gN=$('g-n'),gB=$('g-b'),gL=$('g-l'),
     scene=$('scene'),stick=scene.querySelector('.stick');
 function clamp(v,a,b){return v<a?a:v>b?b:v}
@@ -276,9 +287,19 @@ function ease(t){t=clamp(t,0,1);return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
 function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
 
 for(var i=0;i<12;i++){var a=i/12*Math.PI*2;el('line',{x1:CX,y1:CY,x2:CX+Math.cos(a)*RIN,y2:CY+Math.sin(a)*RIN},$('spokes'))}
-var rays=[],rows=[];
-for(var r=-10;r<=10;r++)rays.push({p:el('path',{'stroke-width':1},plane),i:r});
-for(var k=1;k<=7;k++)rows.push({p:el('path',{'stroke-width':1},plane),k:k});
+/* the plane, drawn once in two states: wavering (noise) and straight (clarity) */
+function buildPlane(g,wob){
+  var vpx=600,hz=GROUND,t=0;
+  for(var r=-10;r<=10;r++){var end=vpx+r*150,d='';
+    for(var s2=0;s2<=1.0001;s2+=.1){var x=lerp(vpx,end,s2*s2),y=lerp(hz,hz+260,s2*s2);x+=Math.sin(s2*7+r)*16*wob*s2;d+=(s2?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}
+    el('path',{d:d,'stroke-width':1,opacity:(.08+(1-wob)*.08).toFixed(3)},g)}
+  for(var k=1;k<=7;k++){var f=Math.pow(k/7,2),yy=lerp(hz,hz+260,f),d2='';
+    for(var x2=-900;x2<=2100;x2+=60)d2+=(x2===-900?'M':'L')+x2+' '+(yy+Math.sin(x2*.008+k)*10*wob).toFixed(1);
+    el('path',{d:d2,'stroke-width':1,opacity:(.05+f*.08+(1-wob)*.05).toFixed(3)},g)}
+  var d3='';for(var x3=-900;x3<=2100;x3+=40)d3+=(x3===-900?'M':'L')+x3+' '+(hz+Math.sin(x3*.005)*7*wob).toFixed(1);
+  el('path',{d:d3,'stroke-width':(1.4+(1-wob)*1.6).toFixed(2),opacity:(.45+(1-wob)*.5).toFixed(2)},g);
+}
+buildPlane($('pw'),1);buildPlane($('ps'),0);
 
 /* one hamster, drawn facing right with its feet at 0,0 */
 function makeHam(){
@@ -325,7 +346,11 @@ friend.face=-1;friend.up=1;friend.bob=.6;friend.droop=0;
 var FX=960;
 function frameView(){
   var narrow=stick.clientWidth<760;
-  if(narrow){rig.setAttribute('viewBox','300 -40 720 720');FX=950}else{rig.setAttribute('viewBox','0 0 1200 700');FX=960}
+  var vb=narrow?[300,-40,720,720]:[0,0,1200,700];FX=narrow?950:960;
+  bgS.setAttribute('viewBox',vb.join(' '));fgS.setAttribute('viewBox',vb.join(' '));
+  var W=bgS.clientWidth,H=bgS.clientHeight,k=Math.min(W/vb[2],H/vb[3]),ox=(W-vb[2]*k)/2,oy=(H-vb[3]*k)/2;
+  Object.assign(wheelbox.style,{left:(ox+(312-vb[0])*k).toFixed(1)+'px',top:(oy+(92-vb[1])*k).toFixed(1)+'px',
+    width:(416*k).toFixed(1)+'px',height:(416*k).toFixed(1)+'px'});
   if(!stopped){friend.x=FX;friend.y=GROUND}
   placeButton();
 }
@@ -335,36 +360,21 @@ function placeButton(){
   btn.style.top=((b.top-s.top)-btn.offsetHeight-22)+'px';
 }
 
-function drawPlane(wob,t){
-  var vpx=600,hz=GROUND;
-  rays.forEach(function(o){var end=vpx+o.i*150,d='';
-    for(var s=0;s<=1.0001;s+=.1){var x=lerp(vpx,end,s*s),y=lerp(hz,hz+260,s*s);x+=Math.sin(s*7+t*.03+o.i)*16*wob*s;d+=(s?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}
-    o.p.setAttribute('d',d);o.p.setAttribute('opacity',(.08+(1-wob)*.08).toFixed(3))});
-  rows.forEach(function(o){var f=Math.pow(o.k/7,2),y=lerp(hz,hz+260,f),d='';
-    for(var x=-900;x<=2100;x+=60){d+=(x===-900?'M':'L')+x+' '+(y+Math.sin(x*.008+t*.025+o.k)*10*wob).toFixed(1)}
-    o.p.setAttribute('d',d);o.p.setAttribute('opacity',(.05+f*.08+(1-wob)*.05).toFixed(3))});
-  var d='';for(var x2=-900;x2<=2100;x2+=40)d+=(x2===-900?'M':'L')+x2+' '+(hz+Math.sin(x2*.005+t*.02)*7*wob).toFixed(1);
-  horizon.setAttribute('d',d);horizon.setAttribute('stroke-width',(1.4+(1-wob)*1.6).toFixed(2));horizon.setAttribute('opacity',(.45+(1-wob)*.5).toFixed(2));
-}
-
-/* what the running is supposed to be for, lying out on the landscape: blurred while the wheel turns */
+/* what the running is supposed to be for, lying on the landscape: blurred while the wheel turns */
 var GOALS=[['Revenue',250,46],['Visibility',960,40],['Conversion',395,98],['Margin',830,92],
            ['Behaviour change',610,132],['Retention',245,140],['Trust',925,126],['& more',610,170]];
-var goals=GOALS.map(function(g,i){var tx=el('text',{},$('goals'));tx.textContent=g[0].toUpperCase();
-  return {el:tx,x:g[1],dy:g[2],i:i}});
-function drawGoals(fog,t){
-  goals.forEach(function(o){
-    var f=o.dy/196,sc=.55+f*.95,x=o.x+Math.sin(t*.02+o.i*1.7)*9*fog,y=GROUND+o.dy+Math.sin(t*.017+o.i)*3*fog;
-    o.el.setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+') scale('+sc.toFixed(3)+' '+(sc*.62).toFixed(3)+')');
-    o.el.setAttribute('font-size','24');o.el.setAttribute('letter-spacing','1.5');
-    o.el.setAttribute('opacity',(lerp(.78,.2,fog)).toFixed(3));
-    o.el.setAttribute('filter',fog>.05?'url(#gblur)':'');
-  });
-  var gb=document.getElementById('gb');if(gb)gb.setAttribute('stdDeviation',(fog*1.8).toFixed(2));
-}
+['gf','gc'].forEach(function(id){GOALS.forEach(function(g){var sc=.55+(g[2]/196)*.95;
+  var tx=el('text',{'font-size':24,'letter-spacing':1.5,transform:'translate('+g[1]+' '+(GROUND+g[2])+') scale('+sc.toFixed(3)+' '+(sc*.62).toFixed(3)+')'},$(id));
+  tx.textContent=g[0].toUpperCase()})});
+var lastClear=-1;
+function setClear(c){var q=Math.round(c*50)/50;if(q===lastClear)return;lastClear=q;
+  $('pw').setAttribute('opacity',(1-q).toFixed(2));$('ps').setAttribute('opacity',q.toFixed(2));
+  $('gf').setAttribute('opacity',(.22*(1-q)).toFixed(3));$('gc').setAttribute('opacity',(.78*q).toFixed(3))}
 
 /* ---------- state ---------- */
-var BASE=0.005,speed=BASE,ang=0,t=0,stopped=false,zeroT=0,settled=false,falter=null,nextFalter=320+Math.random()*200,carried=0;
+var LITE=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4||innerWidth<760,
+    visible=true,lastPc=-1,lastLab='',
+    BASE=0.005,speed=BASE,ang=0,t=0,stopped=false,zeroT=0,settled=false,falter=null,nextFalter=320+Math.random()*200,carried=0;
 function stop(){if(stopped)return;stopped=true;btn.disabled=true;hint.style.opacity=0;gL.textContent='Stopping'}
 btn.addEventListener('click',stop);
 function progress(){var r=scene.getBoundingClientRect(),tot=scene.offsetHeight-stick.offsetHeight;return clamp(-r.top/(tot||1),0,1)}
@@ -390,7 +400,7 @@ function frame(){
   }
   carried+=(carry-carried)*.08;
   ang+=speed;
-  wheel.setAttribute('transform','rotate('+(ang*180/Math.PI).toFixed(2)+' '+CX+' '+CY+')');
+  wheelbox.style.transform='rotate('+(ang*180/Math.PI).toFixed(2)+'deg)';
 
   /* the runner */
   runner.rot=carried;runner.droop=droop;
@@ -417,24 +427,27 @@ function frame(){
     else if(f<250){friend.x=F_END}
     else{friend.up=ease((f-250)/40)}
   }
-  drawHam(runner,t);drawHam(friend,t);
-  drawPlane(clamp(speed/BASE,0,1),t);
-  drawGoals(stopped&&speed===0?1-ease((t-zeroT)/150):1,t);
+  if(visible&&(!LITE||t%2===0)){drawHam(runner,t);drawHam(friend,t)}
+  if(stopped&&speed===0)setClear(ease((t-zeroT)/150));
 
-  var pc=Math.round(clamp(speed/BASE,0,1)*100);gN.textContent=pc+'%';gB.style.width=pc+'%';
-  if(!stopped)gL.textContent=falter?'Faltering':'Running';else if(speed===0)gL.textContent='Stopped';
+  var pc=Math.round(clamp(speed/BASE,0,1)*100);
+  if(pc!==lastPc){lastPc=pc;gN.textContent=pc+'%';gB.style.width=pc+'%'}
+  var lab=!stopped?(falter?'Faltering':'Running'):(speed===0?'Stopped':'Stopping');
+  if(lab!==lastLab){lastLab=lab;gL.textContent=lab}
   if(stopped&&speed===0&&t-zeroT>300&&!settled){settled=true;stick.classList.add('settled');lede.style.opacity=0;
     setTimeout(function(){say.classList.add('on')},700)}
   if(!stopped&&t%30===0)placeButton();
+  if(settled&&t-zeroT>420)return;          // everything has come to rest: stop drawing
   requestAnimationFrame(frame);
 }
 
 friend.x=FX;friend.y=GROUND;frameView();addEventListener('resize',frameView);
+if('IntersectionObserver' in window)new IntersectionObserver(function(es){visible=es[0].isIntersecting}).observe(scene);
 
 if(reduce){
   stopped=true;speed=0;btn.disabled=true;hint.style.opacity=0;
   runner.inWheel=false;runner.x=R_END;runner.y=GROUND;runner.face=-1;runner.up=1;runner.droop=0;
-  friend.x=F_END;friend.up=1;drawHam(runner,0);drawHam(friend,0);drawPlane(0,0);drawGoals(0,0);
+  friend.x=F_END;friend.up=1;drawHam(runner,0);drawHam(friend,0);setClear(1);
   gN.textContent='0%';gB.style.width='0%';gL.textContent='Stopped';stick.classList.add('settled');say.classList.add('on');lede.style.opacity=0;
 } else requestAnimationFrame(frame);
 
