@@ -50,7 +50,7 @@ a{color:inherit}
 svg.rig{position:absolute;left:0;top:44px;width:100%;height:calc(100% - 44px);overflow:visible;
   transform-origin:50% 74%;transition:transform 2.2s cubic-bezier(.4,0,.2,1)}
 .stick.settled svg.rig{transform:scale(.8) translateY(9%)}
-.lede{position:absolute;left:50%;top:clamp(70px,11vh,112px);transform:translateX(-50%);z-index:5;width:min(1000px,92vw);
+.lede{position:absolute;left:50%;top:clamp(98px,13vh,130px);transform:translateX(-50%);z-index:5;width:min(1000px,92vw);
   text-align:center;margin:0;font-size:clamp(19px,2.2vw,30px);line-height:1.2;font-weight:900;font-stretch:96%;color:var(--ink);transition:opacity 1s ease}
 .lede b{color:var(--parch);font-weight:700}
 .stopbtn{position:absolute;z-index:6;appearance:none;font:inherit;font-family:var(--mono);font-weight:700;font-size:13px;
@@ -59,10 +59,10 @@ svg.rig{position:absolute;left:0;top:44px;width:100%;height:calc(100% - 44px);ov
 .stopbtn:hover{transform:translate(-2px,-2px);box-shadow:9px 9px 0 var(--parch)}
 .stopbtn:active{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--parch)}
 .stopbtn[disabled]{opacity:0;pointer-events:none}
-.gauge{position:absolute;right:clamp(14px,3vw,34px);bottom:clamp(16px,4vh,34px);z-index:6;font-family:var(--mono);
-  font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);text-align:right;line-height:1.9}
+.gauge{position:absolute;left:clamp(14px,3vw,34px);bottom:clamp(16px,4vh,34px);z-index:6;font-family:var(--mono);
+  font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);text-align:left;line-height:1.9}
 .gauge b{display:block;color:var(--parch);font-size:14px;font-weight:400;font-variant-numeric:tabular-nums}
-.gauge .bar{display:block;width:92px;height:3px;background:rgba(14,14,12,.18);margin:7px 0 0 auto}
+.gauge .bar{display:block;width:92px;height:3px;background:rgba(14,14,12,.18);margin:7px 0 0 0}
 .gauge .bar i{display:block;height:100%;background:var(--parch);width:100%}
 .say{position:absolute;left:50%;top:clamp(64px,9vh,96px);transform:translate(-50%,-14px);z-index:6;width:min(640px,92vw);
   text-align:center;padding:clamp(18px,2.4vw,28px);border:var(--rule);background:var(--night);
@@ -162,7 +162,7 @@ svg.rig{position:absolute;left:0;top:44px;width:100%;height:calc(100% - 44px);ov
   <a href="belihaazi.html">belihaazi</a>
 </nav>
 
-<section class="scene" id="scene" aria-label="What moving fast and chasing optimisation feels like: a tired hamster in a wheel of noise. Another hamster stops it, and the two look at the wheel together. Time for clarity.">
+<section class="scene" id="scene" aria-label="It is easy to lose direction in a world full of noise: a tired hamster in a wheel of noise. Another hamster stops it, and the two look at the wheel together. Time for clarity.">
   <div class="stick">
     <svg class="rig" id="rig" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <defs>
@@ -171,11 +171,13 @@ svg.rig{position:absolute;left:0;top:44px;width:100%;height:calc(100% - 44px);ov
           <stop offset=".35" stop-color="#F2B90F" stop-opacity=".09"/>
           <stop offset="1" stop-color="#F2B90F" stop-opacity="0"/>
         </radialGradient>
+        <filter id="gblur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur id="gb" stdDeviation="1.8"/></filter>
         <path id="ring" d="M 520 300 m -183 0 a 183 183 0 1 1 366 0 a 183 183 0 1 1 -366 0"/>
       </defs>
       <ellipse cx="600" cy="520" rx="760" ry="210" fill="url(#glow)"/>
       <g id="plane" fill="none" stroke="#0E0E0C"></g>
       <path id="horizon" fill="none" stroke="#0E0E0C"/>
+      <g id="goals" fill="#0E0E0C" font-family="Archivo, Helvetica Neue, Arial, sans-serif" font-weight="800" text-anchor="middle"></g>
       <g stroke="#0E0E0C" stroke-width="3" fill="none" opacity=".55">
         <path d="M520 300 L392 520 M520 300 L648 520"/>
         <path d="M360 520 L424 520 M616 520 L680 520"/>
@@ -192,7 +194,7 @@ svg.rig{position:absolute;left:0;top:44px;width:100%;height:calc(100% - 44px);ov
       <g id="hams"></g>
     </svg>
 
-    <p class="lede" id="lede">What moving fast &amp; chasing optimisation feels like</p>
+    <p class="lede" id="lede">It is easy to lose direction in a world full of noise.</p>
     <button class="stopbtn" id="stop" type="button">■ Stop</button>
     <div class="gauge" aria-hidden="true"><span id="g-l">Running</span><b id="g-n">100%</b><span class="bar"><i id="g-b"></i></span></div>
     <div class="say" id="say">
@@ -257,6 +259,8 @@ svg.rig{position:absolute;left:0;top:44px;width:100%;height:calc(100% - 44px);ov
   <nav aria-label="Sections"><a href="utkarsh.html#talks">Talks</a><a href="utkarsh.html#povs">POVs</a><a href="utkarsh.html#work">Frameworks &amp; reports</a><a href="belihaazi.html">Poems &amp; prose</a><a href="prose/why-belihaazi/">Why belihaazi</a></nav>
 </footer>
 
+<script src="config.js"></script>
+<script src="social.js"></script>
 <script src="paint.js"></script>
 <script>
 (function(){
@@ -343,6 +347,22 @@ function drawPlane(wob,t){
   horizon.setAttribute('d',d);horizon.setAttribute('stroke-width',(1.4+(1-wob)*1.6).toFixed(2));horizon.setAttribute('opacity',(.45+(1-wob)*.5).toFixed(2));
 }
 
+/* what the running is supposed to be for, lying out on the landscape: blurred while the wheel turns */
+var GOALS=[['Revenue',250,46],['Visibility',960,40],['Conversion',395,98],['Margin',830,92],
+           ['Behaviour change',610,132],['Retention',245,140],['Trust',925,126],['& more',610,170]];
+var goals=GOALS.map(function(g,i){var tx=el('text',{},$('goals'));tx.textContent=g[0].toUpperCase();
+  return {el:tx,x:g[1],dy:g[2],i:i}});
+function drawGoals(fog,t){
+  goals.forEach(function(o){
+    var f=o.dy/196,sc=.55+f*.95,x=o.x+Math.sin(t*.02+o.i*1.7)*9*fog,y=GROUND+o.dy+Math.sin(t*.017+o.i)*3*fog;
+    o.el.setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+') scale('+sc.toFixed(3)+' '+(sc*.62).toFixed(3)+')');
+    o.el.setAttribute('font-size','24');o.el.setAttribute('letter-spacing','1.5');
+    o.el.setAttribute('opacity',(lerp(.78,.2,fog)).toFixed(3));
+    o.el.setAttribute('filter',fog>.05?'url(#gblur)':'');
+  });
+  var gb=document.getElementById('gb');if(gb)gb.setAttribute('stdDeviation',(fog*1.8).toFixed(2));
+}
+
 /* ---------- state ---------- */
 var BASE=0.005,speed=BASE,ang=0,t=0,stopped=false,zeroT=0,settled=false,falter=null,nextFalter=320+Math.random()*200,carried=0;
 function stop(){if(stopped)return;stopped=true;btn.disabled=true;hint.style.opacity=0;gL.textContent='Stopping'}
@@ -399,6 +419,7 @@ function frame(){
   }
   drawHam(runner,t);drawHam(friend,t);
   drawPlane(clamp(speed/BASE,0,1),t);
+  drawGoals(stopped&&speed===0?1-ease((t-zeroT)/150):1,t);
 
   var pc=Math.round(clamp(speed/BASE,0,1)*100);gN.textContent=pc+'%';gB.style.width=pc+'%';
   if(!stopped)gL.textContent=falter?'Faltering':'Running';else if(speed===0)gL.textContent='Stopped';
@@ -413,7 +434,7 @@ friend.x=FX;friend.y=GROUND;frameView();addEventListener('resize',frameView);
 if(reduce){
   stopped=true;speed=0;btn.disabled=true;hint.style.opacity=0;
   runner.inWheel=false;runner.x=R_END;runner.y=GROUND;runner.face=-1;runner.up=1;runner.droop=0;
-  friend.x=F_END;friend.up=1;drawHam(runner,0);drawHam(friend,0);drawPlane(0,0);
+  friend.x=F_END;friend.up=1;drawHam(runner,0);drawHam(friend,0);drawPlane(0,0);drawGoals(0,0);
   gN.textContent='0%';gB.style.width='0%';gL.textContent='Stopped';stick.classList.add('settled');say.classList.add('on');lede.style.opacity=0;
 } else requestAnimationFrame(frame);
 

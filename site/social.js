@@ -66,17 +66,28 @@ const css = `
 .sx-sub input[type=email]{flex:1 1 220px;font:inherit;font-size:15px;color:inherit;background:transparent;border:2px solid currentColor;padding:10px;border-radius:0}
 .sx-sub input::placeholder{color:inherit;opacity:.55}
 .sx-sub .sx-go{background:var(--sx-gold);color:var(--sx-ink);border:2px solid currentColor;font-weight:700}
-.sx-fab{position:fixed;right:16px;bottom:16px;z-index:40;font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.sx-fab{position:fixed;right:16px;bottom:16px;z-index:45;font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;display:flex;flex-direction:column;align-items:flex-end;gap:10px;transition:opacity .25s}
+.sx-fab.docked{right:auto;bottom:auto;left:50%;transform:translateX(-50%);flex-direction:column-reverse;align-items:center}
 .sx-fab .sx-btn{height:52px;background:var(--sx-ink,${INK});color:#F6F6F2;border:3px solid ${GOLD};box-shadow:4px 4px 0 ${GOLD};cursor:pointer;padding:0 18px 0 8px;display:inline-flex;align-items:center;gap:10px;font:700 13px/1 "IBM Plex Mono",ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;transition:transform .15s}
+.sx-fab.docked .sx-btn{height:40px;padding:0 14px 0 6px;box-shadow:3px 3px 0 ${GOLD};font-size:12px}
+.sx-fab.docked .sx-btn svg{width:26px;height:26px}
 .sx-fab .sx-btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 ${GOLD}}
 .sx-fab .sx-btn[aria-expanded="true"] svg{transform:rotate(90deg)}
 .sx-fab .sx-btn svg{width:34px;height:34px;flex:none;transition:transform .25s}
-.sx-fab .sx-menu{display:grid;border:3px solid ${INK};background:#F6F6F2;box-shadow:6px 6px 0 ${GOLD};min-width:220px}
+.sx-fab .sx-menu{display:grid;border:3px solid ${INK};background:#F6F6F2;color:${INK};box-shadow:6px 6px 0 ${GOLD};width:min(340px,calc(100vw - 32px))}
 .sx-fab .sx-menu[hidden]{display:none}
-.sx-fab .sx-menu a{color:${INK};text-decoration:none;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;text-transform:uppercase;letter-spacing:.05em}
-.sx-fab .sx-menu a+a{border-top:3px solid ${INK}}
-.sx-fab .sx-menu a:hover,.sx-fab .sx-menu a:focus-visible{background:${GOLD}}
+.sx-fab .sx-menu>a{color:${INK};text-decoration:none;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;text-transform:uppercase;letter-spacing:.05em;border-top:3px solid ${INK}}
+.sx-fab .sx-menu>a:hover,.sx-fab .sx-menu>a:focus-visible{background:${GOLD}}
 .sx-fab .sx-menu small{display:block;text-transform:none;letter-spacing:0;opacity:.7;font-size:11px;margin-top:2px}
+.sx-fab .sx-msg{display:grid;gap:8px;padding:14px}
+.sx-fab .sx-msg b{font-family:"Archivo","Helvetica Neue",Arial,sans-serif;font-size:17px;text-transform:none;letter-spacing:0}
+.sx-fab .sx-msg input,.sx-fab .sx-msg textarea{font:14px/1.4 "Archivo","Helvetica Neue",Arial,sans-serif;color:${INK};background:#fff;border:2px solid ${INK};padding:8px 10px;width:100%;box-sizing:border-box;border-radius:0}
+.sx-fab .sx-msg textarea{min-height:96px;resize:vertical}
+.sx-fab .sx-msg .sx-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.sx-fab .sx-msg .sx-send{justify-self:start;font:700 12px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;background:${INK};color:#F6F6F2;border:0;padding:10px 14px;cursor:pointer}
+.sx-fab .sx-msg .sx-send:hover{background:${GOLD};color:${INK}}
+.sx-fab .sx-msg .sx-send[disabled]{opacity:.5;cursor:default}
+.sx-fab .sx-msg .sx-note{font-size:11px;line-height:1.4;text-transform:none;letter-spacing:0;min-height:1em}
 .sx-pop{position:fixed;inset:0;z-index:70;background:rgba(14,14,12,.6);display:grid;place-items:center;padding:16px;font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
 .sx-pop[hidden]{display:none}
 .sx-pop .sx-card{position:relative;max-width:420px;width:100%;background:#F6F6F2;color:${INK};border:3px solid ${INK};box-shadow:12px 12px 0 ${GOLD};padding:28px 24px 22px;text-align:left;animation:sx-in .25s ease-out}
@@ -227,25 +238,67 @@ function unsubscribe(el){
 
 /* ---------- floating contact button ---------- */
 function fab(){
-  if(document.body.hasAttribute('data-nofab') || (!B.book && !B.linkedin)) return;
+  if(document.body.hasAttribute('data-nofab') || (!B.book && !B.linkedin && !B.email)) return;
   const w = document.createElement('div'); w.className = 'sx-fab';
-  w.innerHTML = `<nav class="sx-menu" id="sx-menu" hidden aria-label="Contact">
+  w.innerHTML = `<div class="sx-menu" id="sx-menu" hidden role="dialog" aria-label="Contact Utkarsh">
+      <form class="sx-msg" novalidate>
+        <b>Write to me</b>
+        <input name="n" type="text" placeholder="Your name" autocomplete="name" maxlength="80" required aria-label="Your name">
+        <input name="e" type="email" placeholder="Your email, so I can reply" autocomplete="email" maxlength="254" required aria-label="Your email">
+        <textarea name="m" placeholder="What's on your mind?" maxlength="4000" required aria-label="Message"></textarea>
+        <input class="sx-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="sx-send" type="submit">Send</button>
+        <p class="sx-note" aria-live="polite"></p>
+      </form>
       ${B.book ? `<a href="${esc(B.book)}" target="_blank" rel="noopener"><span>Google Meet<small>Book 30 minutes</small></span><span>↗</span></a>` : ''}
       ${B.linkedin ? `<a href="${esc(B.linkedin)}" target="_blank" rel="noopener"><span>LinkedIn<small>Message me</small></span><span>↗</span></a>` : ''}
-    </nav>
-    <button class="sx-btn" type="button" aria-expanded="false" aria-controls="sx-menu">${ICON.swirl}<span>Let’s connect</span></button>`;
+    </div>
+    <button class="sx-btn" type="button" aria-expanded="false" aria-controls="sx-menu">${ICON.swirl}<span>Let’s talk</span></button>`;
   document.body.appendChild(w);
-  const btn = w.querySelector('.sx-btn'), menu = w.querySelector('.sx-menu');
-  const set = open => { menu.hidden = !open; btn.setAttribute('aria-expanded', open); };
+  const btn = w.querySelector('.sx-btn'), menu = w.querySelector('.sx-menu'), form = w.querySelector('form'),
+        note = w.querySelector('.sx-note'), send = w.querySelector('.sx-send');
+  const set = open => { menu.hidden = !open; btn.setAttribute('aria-expanded', open); if(open) setTimeout(() => form.n.focus(), 30); };
   btn.addEventListener('click', e => { e.stopPropagation(); set(menu.hidden); });
   document.addEventListener('click', e => { if(!w.contains(e.target)) set(false); });
   document.addEventListener('keydown', e => { if(e.key === 'Escape' && !menu.hidden){ set(false); btn.focus(); } });
-  // stay out of the way until the reader is past the opening screen
-  const reveal = () => { const on = scrollY > Math.min(innerHeight * 0.8, 620);
-    w.style.opacity = on ? '1' : '0'; w.style.pointerEvents = on ? '' : 'none';
-    w.style.transform = on ? 'none' : 'translateY(12px)'; if(!on) set(false); };
-  w.style.transition = 'opacity .25s, transform .25s'; reveal();
-  addEventListener('scroll', reveal, { passive: true });
+
+  // the message goes to the database, which emails it on; if that is not set up, the visitor's mail app takes over
+  const mailto = (n, e, m) => 'mailto:' + encodeURIComponent(B.email) + '?subject=' + encodeURIComponent('Hello from ' + n) +
+    '&body=' + encodeURIComponent(m + '\n\n' + n + (e ? ' (' + e + ')' : ''));
+  form.addEventListener('submit', ev => {
+    ev.preventDefault();
+    const n = form.n.value.trim(), e = form.e.value.trim(), m = form.m.value.trim();
+    if(!n || !m){ note.textContent = 'A name and a message, please.'; return; }
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){ note.textContent = 'I’ll need an email to reply to.'; return; }
+    const fallback = why => { note.textContent = why; if(B.email) location.href = mailto(n, e, m); };
+    if(!ON){ fallback('Opening your mail app with the message ready.'); return; }
+    send.disabled = true; note.textContent = 'Sending…';
+    api('rpc/send_message', { n, e, m, website: form.website.value })
+      .then(() => { form.reset(); note.textContent = 'Sent. I’ll reply to ' + e + '.'; })
+      .catch(err => { if(/too many|look right|characters/i.test(err.message)) note.textContent = err.message;
+                      else fallback('Couldn’t send from here, so I’ve opened your mail app with it instead.'); })
+      .finally(() => { send.disabled = false; });
+  });
+
+  // docked as a tab at the top centre; floating at the bottom right once you scroll
+  const bar = document.querySelector('.top, .bar');
+  let docked = null;
+  const place = () => {
+    const dock = scrollY < Math.min(innerHeight * 0.6, 480);
+    if(dock !== docked){
+      docked = dock; set(false);
+      w.style.opacity = '0';
+      setTimeout(() => { w.classList.toggle('docked', dock); position(); w.style.opacity = '1'; }, docked === null ? 0 : 160);
+    } else position();
+  };
+  const position = () => {
+    if(!w.classList.contains('docked')){ w.style.top = ''; return; }
+    const r = bar ? bar.getBoundingClientRect() : { bottom: 0 };
+    w.style.top = Math.max(0, r.bottom - 3) + 'px';
+  };
+  place();
+  addEventListener('scroll', place, { passive: true });
+  addEventListener('resize', position);
 }
 
 /* ---------- auto-mount ---------- */

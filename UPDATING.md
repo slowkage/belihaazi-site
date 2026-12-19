@@ -97,6 +97,19 @@ The first publish after step 5 only records the posts that already exist. After 
 - See who subscribed: **Table Editor → subscribers** (`active` is false for people who unsubscribed).
 - Want to approve comments before they show? In the SQL Editor run `alter table comments alter column visible set default false;` and tick `visible` on the ones you approve.
 
+## Messages from the "Let's talk" box
+
+The "Let's talk" button sits at the top centre of the page, and floats at the bottom right once you scroll. Inside it, people can write to you directly.
+
+**One-time setup** (uses the same Supabase project and Resend account as the new-post emails):
+1. Supabase → **SQL Editor** → run this one line with your Resend API key:
+   `select vault.create_secret('re_YOUR_KEY_HERE', 'resend_api_key');`
+2. Still in the SQL Editor, paste all of `supabase/messages.sql` → **Run**.
+
+After that, every message is emailed to utkarsh@1001stories.in straight away, with Reply-To set to the sender, so you can just hit reply. Every message is also kept in **Table Editor → messages**.
+
+Until the setup is done, the box still works: it opens the visitor's own mail app with the message already filled in.
+
 ## Photos
 
 - Fieldwork collage: `content/utkarsh/fieldwork` (the first 8 photos, in file-name order, make the collage)

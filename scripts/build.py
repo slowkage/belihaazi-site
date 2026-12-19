@@ -495,7 +495,8 @@ def render_solve(sv, profile):
 # ---------- settings for social.js, the post list, RSS feed, unsubscribe page ----------
 def site_config(profile):
     cfg = {"site": DOMAIN, "sb": (profile.get("supabase_url") or "").rstrip("/"), "key": profile.get("supabase_anon_key") or "",
-           "book": profile.get("booking_link") or "", "linkedin": (profile.get("links") or {}).get("linkedin", "")}
+           "book": profile.get("booking_link") or "", "linkedin": (profile.get("links") or {}).get("linkedin", ""),
+           "email": profile.get("email") or ""}
     open(os.path.join(D, "config.js"), "w", encoding="utf-8").write("window.BELI=" + json.dumps(cfg) + ";\n")
 
 def all_posts(data):
