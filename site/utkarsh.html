@@ -95,13 +95,79 @@ a{color:inherit}
 .strip img:last-child{border-right:0}
 @media (max-width:700px){.strip{grid-template-columns:1fr 1fr}.strip img:nth-child(n+3){display:none}}
 
+/* rooms: a door you open, not a wall you walk past */
+.room{display:block;background:var(--paper);border:var(--rule);margin-top:clamp(20px,3vw,40px)}
+.room>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;align-items:center;
+  gap:6px 24px;padding:clamp(18px,2.2vw,30px) clamp(18px,2.2vw,32px)}
+.room>summary::-webkit-details-marker{display:none}
+.room>summary:hover,.room>summary:focus-visible{background:var(--chrome)}
+.room .rh{margin:0;font-size:clamp(26px,3.4vw,44px);grid-column:1}
+.room .rt{grid-column:3;grid-row:1;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;border:2px solid var(--ink);padding:5px 10px;white-space:nowrap}
+.room .rt::before{content:"Open +"}
+.room[open] .rt::before{content:"Close \2212"}
+.room>summary:hover .rt{background:var(--ink);color:var(--chrome)}
+.room .rn{grid-column:2;justify-self:end;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--grey);
+  border:2px solid var(--ink);padding:5px 10px;white-space:nowrap}
+.room>summary:hover .rn{border-color:var(--ink);color:var(--ink)}
+.room .rl{grid-column:1/-1;grid-row:2;font-size:16px;line-height:1.35;color:var(--grey);max-width:66ch}
+.room .rl b{font-weight:700;color:var(--ink)}
+.room[open]>summary{border-bottom:var(--rule)}
+.room[open] .rl{display:none}
+.room .peek{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-top:14px}
+.room[open] .peek{display:none}
+.room .peek figure{margin:0;border:2px solid var(--ink);overflow:hidden;background:var(--paper);display:flex;flex-direction:column}
+.room .peek img{width:100%;aspect-ratio:4/5;object-fit:contain;background:var(--paper)}
+.room .peek figcaption{margin-top:auto;font-family:var(--mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;
+  padding:6px 8px;background:var(--paper);border-top:2px solid var(--ink);line-height:1.3}
+@media (max-width:760px){
+  .room>summary{grid-template-columns:1fr auto;gap:10px 14px}
+  .room .rh{grid-column:1;grid-row:1}
+  .room .rt{grid-column:2;grid-row:1}
+  .room .rn{grid-column:1/-1;grid-row:2;justify-self:start;white-space:normal}
+  .room .rl{grid-row:3}
+  .room .plist,.room .peek{grid-row:4}
+}
+@media (max-width:620px){.room .peek{grid-template-columns:1fr 1fr}.room .peek figure:nth-child(3){display:none}}
+.room .body{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
+.room .body>.cell{border-right:var(--rule);border-bottom:var(--rule);margin:0 -3px -3px 0}
+.room .body>.cell:last-child{border-bottom:0;margin-bottom:0}
+
+/* POVs as a reading list, not a wall of thumbnails */
+.povlist{grid-column:1/-1;padding:0;display:grid}
+.povlist a{display:grid;grid-template-columns:7.5em 1fr auto;gap:4px 22px;align-items:baseline;
+  padding:16px clamp(18px,2.2vw,30px);text-decoration:none;border-bottom:2px solid rgba(14,14,12,.14)}
+.povlist a:last-child{border-bottom:0}
+.povlist a:hover,.povlist a:focus-visible{background:var(--chrome)}
+.povlist .d{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--grey)}
+.povlist b{font-size:clamp(17px,1.5vw,21px);font-weight:700;line-height:1.25}
+.povlist .sh{font-family:var(--mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--grey);white-space:nowrap}
+@media (max-width:620px){.povlist a{grid-template-columns:1fr}.povlist .sh{display:none}}
+
+.room .plist{grid-column:1/-1;grid-row:3;margin:14px 0 0;padding:0;list-style:none;display:grid;gap:0;border-top:2px solid rgba(14,14,12,.14)}
+.room[open] .plist{display:none}
+.room .plist li{display:grid;grid-template-columns:7.5em 1fr;gap:18px;align-items:baseline;padding:10px 0;border-bottom:2px solid rgba(14,14,12,.14)}
+.room .plist .d{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--grey)}
+.room .plist b{font-size:clamp(16px,1.35vw,19px);font-weight:700;line-height:1.25}
+@media (max-width:620px){.room .plist li{grid-template-columns:1fr;gap:2px}}
+
+/* the belihaazi door is a link, not a drawer */
+a.room.door{display:grid;grid-template-columns:auto 1fr;gap:6px 24px;align-items:center;text-decoration:none;
+  background:var(--night);color:var(--paper);padding:clamp(18px,2.2vw,30px) clamp(18px,2.2vw,32px)}
+a.room.door .rh{font-size:clamp(26px,3.4vw,44px);font-family:var(--sans)}
+a.room.door .rn{grid-column:2;justify-self:end;border-color:var(--chrome);color:var(--chrome);
+  font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;border:2px solid var(--chrome);padding:5px 10px}
+a.room.door .rl{grid-column:1/-1;font-size:16px;color:#C9C9C2}
+a.room.door:hover{background:var(--ultra)}
+a.room.door:hover .rn{border-color:#fff;color:#fff}
+@media (max-width:620px){a.room.door .rn{grid-column:1/-1;justify-self:start}}
+
 /* show-more control */
-.more{grid-column:1/-1;border-right:var(--rule);border-bottom:var(--rule);margin:0 -3px -3px 0;background:var(--paper);display:flex;padding:0}
+.more{grid-column:1/-1;border-top:var(--rule);background:var(--paper);display:flex;padding:0}
 .more button{appearance:none;border:0;background:none;font:inherit;font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.08em;padding:16px 24px;cursor:pointer;color:var(--ink);width:100%}
 .more button:hover{background:var(--chrome)}
 
 /* povs */
-.tabs{grid-column:1/-1;padding:0;display:flex;flex-wrap:wrap}
+.tabs{grid-column:1/-1;padding:0;display:flex;flex-wrap:wrap;border-bottom:var(--rule)}
 .tabs button{appearance:none;border:0;border-right:var(--rule);background:var(--paper);font:inherit;font-weight:800;font-stretch:70%;text-transform:uppercase;font-size:16px;padding:15px 22px;cursor:pointer;color:var(--ink)}
 .tabs button[aria-selected="true"]{background:var(--ultra);color:#fff}
 .tabs button:hover:not([aria-selected="true"]){background:var(--chrome)}
@@ -257,21 +323,41 @@ footer a{text-decoration:none;border-bottom:2px solid var(--ink)}
   <!--SOLVE-->
 </div>
 
-<div class="grid">
-  <div class="cell head" id="talks"><h2 class="c">Talks</h2><span class="mono" id="talk-n">11</span></div>
-  <div class="cell talks" id="talk-grid"></div>
+<details class="room" id="talks">
+  <summary>
+    <h2 class="c rh">Talks</h2>
+    <span class="rn" id="talk-n">Talks</span>
+    <span class="rt" aria-hidden="true"></span>
+    <p class="rl" id="talk-latest"></p>
+    <div class="peek" id="talk-peek"></div>
+  </summary>
+  <div class="body">
+    <div class="cell talks" id="talk-grid"></div>
+  </div>
+</details>
 
-</div>
+<details class="room" id="povs">
+  <summary>
+    <h2 class="c rh">POVs</h2>
+    <span class="rn" id="pov-n">POVs</span>
+    <span class="rt" aria-hidden="true"></span>
+    <ul class="plist" id="pov-peek"></ul>
+    <p class="rl" id="pov-latest"></p>
+  </summary>
+  <div class="body">
+    <div class="cell tabs" role="tablist" id="pov-tabs"></div>
+    <div class="cell povlist" id="pov-cards"></div>
+  </div>
+</details>
 
-<div class="grid">
-  <div class="cell head" id="povs"><h2 class="c">POVs</h2><span class="mono">Behavioural science &amp; context architecture</span></div>
-  <div class="cell tabs" role="tablist" id="pov-tabs"></div>
-  <div class="cell cards" id="pov-cards"></div>
-
-</div>
-
-<div class="grid">
-  <div class="cell head" id="work"><h2 class="c">Frameworks &amp; Reports</h2><span class="mono">4</span></div>
+<details class="room" id="work">
+  <summary>
+    <h2 class="c rh">Frameworks &amp; Reports</h2>
+    <span class="rn">1 framework · 3 reports</span>
+    <span class="rt" aria-hidden="true"></span>
+    <p class="rl"><b>CARA: why well-crafted interventions fail.</b> With three reports from 1001 Stories and the dissertation.</p>
+  </summary>
+  <div class="body">
   <div class="cell cara">
     <span class="mono">Framework</span>
     <h3 class="c">CARA: Why well-crafted interventions fail</h3>
@@ -288,15 +374,27 @@ footer a{text-decoration:none;border-bottom:2px solid var(--ink)}
     <p class="gap">The gap between I and A, not the level of either, determines effective drive.</p>
     <a class="go mono" href="https://slowkage.github.io/Abhimanyu.Matrix/">Read the framework ↗</a>
   </div>
-  <div class="cell rep" id="reps"></div>
+    <div class="cell rep" id="reps"></div>
+  </div>
+</details>
 
-</div>
+<details class="room" id="field">
+  <summary>
+    <h2 class="c rh">Fieldwork</h2>
+    <span class="rn">2024–25</span>
+    <span class="rt" aria-hidden="true"></span>
+    <p class="rl">Photographs from the field: markets, streets, kitchens, and the people in them.</p>
+  </summary>
+  <div class="body">
+    <div class="cell collage" id="collage"></div>
+  </div>
+</details>
 
-<div class="grid">
-  <div class="cell head" id="field"><h2 class="c">Fieldwork</h2><span class="mono">2024–25</span></div>
-  <div class="cell collage" id="collage"></div>
-
-</div>
+<a class="room door" href="belihaazi.html">
+  <span class="c rh">belihaazi</span>
+  <span class="rn">Poems · Prose · Spoken word · Hip hop</span>
+  <span class="rl">The other side of the page — the writing, under the pen name. →</span>
+</a>
 
 <div class="grid">
   <section class="cell talk-cta" id="talk">
@@ -342,13 +440,24 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
   const io=new IntersectionObserver(es=>{es.forEach(e=>{clearTimeout(t);if(e.isIntersecting){t=setTimeout(tick,700)}})});io.observe(reel);
   addEventListener('resize',()=>go(i,0));
 })();
+// a link to a room opens it
+(function(){
+  const openRoom=id=>{const el=document.getElementById(id);
+    if(el&&el.tagName==='DETAILS'&&!el.open){el.open=true;return true}return false};
+  document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{
+    const id=a.getAttribute('href').slice(1);
+    if(openRoom(id))setTimeout(()=>document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'}),60);
+  }));
+  if(location.hash)openRoom(location.hash.slice(1));
+  addEventListener('hashchange',()=>openRoom(location.hash.slice(1)));
+})();
 fetch('data.json').then(r=>r.json()).then(D=>{
   // booking
   const P=D.profile||{};if(P.booking_link){const b=document.getElementById('book-btn');b.href=P.booking_link}
   // talks
   const tg=document.getElementById('talk-grid');tg.innerHTML='';
-  const tn=document.getElementById('talk-n');if(tn)tn.textContent=D.talks.length;
-  const TALKS_SHOWN=6;
+  const tn=document.getElementById('talk-n');if(tn)tn.textContent=`${D.talks.length} talks`;
+  const TALKS_SHOWN=D.talks.length;
   const mkTalk=(k,i)=>{
     const a=document.createElement('a');a.className='talk';a.href=k.link||'#talks';if(!k.link)a.setAttribute('aria-disabled','true');
     const th=k.img?`<img src="${k.img}" alt="${esc(k.title)}" loading="lazy">`:`<canvas class="pt" data-p='{"palette":"night","seed":${i*13+5},"vortices":[[0.5,0.45,0.4,${i%2?1:-1}]],"gap":6}'></canvas>`;
@@ -359,6 +468,18 @@ fetch('data.json').then(r=>r.json()).then(D=>{
     ph.innerHTML=D.talk_photos.slice(0,3).map(p=>`<img src="${p}" alt="" loading="lazy">`).join('');return ph};
   D.talks.slice(0,TALKS_SHOWN).forEach((k,i)=>tg.appendChild(mkTalk(k,i)));
   tg.appendChild(phStrip());
+  // the door: three posters — any marked featured, then the most recent
+  const pk=document.getElementById('talk-peek');
+  if(pk){
+    const withPoster=D.talks.filter(t=>t.img);
+    const pick=[...withPoster.filter(t=>t.featured)];
+    withPoster.forEach(t=>{if(pick.length<3&&!pick.includes(t))pick.push(t)});
+    pk.innerHTML=pick.slice(0,3).map(t=>
+      `<figure><img src="${t.img}" alt="${esc(t.title)}" loading="lazy">`+
+      `<figcaption>${esc(t.date)}<br>${esc((t.where||'').split(',')[0])}</figcaption></figure>`).join('');
+  }
+  const tl=document.getElementById('talk-latest');
+  if(tl&&D.talks[0])tl.innerHTML=`Most recent: <b>${esc(D.talks[0].title)}</b> \u00b7 ${esc(D.talks[0].where||'')}`;
   if(D.talks.length>TALKS_SHOWN){
     const m=document.createElement('div');m.className='cell more';
     const mb=document.createElement('button');mb.type='button';
@@ -397,32 +518,31 @@ fetch('data.json').then(r=>r.json()).then(D=>{
     tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===s));
     cards.innerHTML='';
     cards.parentNode.querySelectorAll('.more').forEach(x=>x.remove());
-    const POVS_SHOWN=6;
+    const POVS_SHOWN=10;
     const list=D.povs.filter(p=>s==='All'||p.shelf===s);
-    const mkCard=(p,i)=>{
-      const b=document.createElement('a');b.className='card';b.href=`povs/${p.s}/`;
-      b.innerHTML=`<div class="im">${p.img?`<img src="${p.img}" alt="${esc(p.t)}" loading="lazy">`:`<canvas class="pt" data-p='${JSON.stringify(p.paint||{palette:'wheat',seed:i+3,gap:6})}'></canvas>`}</div><div class="tx"><span class="mono">${Reader.date(p)}</span><b>${esc(p.t)}</b></div>`;
-      b.addEventListener('click',e=>{e.preventDefault();Reader.open(p,'povs')});
-      return b;
+    const mkRow=(p)=>{
+      const a=document.createElement('a');a.href=`povs/${p.s}/`;
+      a.innerHTML=`<span class="d">${Reader.date(p)}</span><b>${esc(p.t)}</b><span class="sh">${esc(p.shelf||'')}</span>`;
+      a.addEventListener('click',e=>{e.preventDefault();Reader.open(p,'povs')});
+      return a;
     };
-    const draw=()=>{cards.querySelectorAll('canvas[data-p]').forEach(c=>Paint.paint(c,JSON.parse(c.dataset.p)));Paint.fill(cards,'card','wheat')};
-    list.slice(0,POVS_SHOWN).forEach((p,i)=>cards.appendChild(mkCard(p,i)));
+    list.slice(0,POVS_SHOWN).forEach(p=>cards.appendChild(mkRow(p)));
     if(list.length>POVS_SHOWN){
       const m=document.createElement('div');m.className='cell more';
       const mb=document.createElement('button');mb.type='button';
-      mb.textContent=`Show all ${list.length} POVs  +`;
-      mb.addEventListener('click',()=>{
-        cards.querySelectorAll('.filler').forEach(f=>f.remove());
-        list.slice(POVS_SHOWN).forEach((p,i)=>cards.appendChild(mkCard(p,i+POVS_SHOWN)));
-        m.remove();draw();
-      });
+      mb.textContent=`Show all ${list.length}  +`;
+      mb.addEventListener('click',()=>{list.slice(POVS_SHOWN).forEach(p=>cards.appendChild(mkRow(p)));m.remove()});
       m.appendChild(mb);cards.after(m);
     }
-    draw();
   }
+  const pn=document.getElementById('pov-n');if(pn)pn.textContent=`${D.povs.length} pieces`;
+  const pl=document.getElementById('pov-latest');
+  if(pl)pl.innerHTML=`${D.povs.length} pieces across ${SHELVES.length-1} shelves \u2014 context and India, the craft of behavioural science, systems and everyday design, culture and society.`;
+  const pp=document.getElementById('pov-peek');
+  if(pp)pp.innerHTML=D.povs.slice(0,3).map(p=>`<li><span class="d">${Reader.date(p)}</span><b>${esc(p.t)}</b></li>`).join('');
   SHELVES.forEach(s=>{const b=document.createElement('button');b.type='button';b.role='tab';b.dataset.s=s;
     const n=s==='All'?D.povs.length:D.povs.filter(p=>p.shelf===s).length;b.textContent=`${s} (${n})`;b.addEventListener('click',()=>show(s));tabs.appendChild(b)});
-  show(SHELVES[1]);
+  show('All');
 });
 </script>
 </body>
