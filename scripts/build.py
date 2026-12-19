@@ -397,12 +397,11 @@ def prerender_pages(data):
     first = shelves[0] if shelves else None
     _inject("utkarsh.html", '<div class="cell povlist" id="pov-cards"></div>',
             "".join(f'<a href="povs/{e(p["s"])}/"><span class="d">{e(_date(p))}</span>'
-                    f'<b>{e(p["t"])}</b><span class="sh">{e(p.get("shelf") or "")}</span></a>'
+                    f'<b>{e(p["t"])}</b></a>'
                     for p in data["povs"]))
-    # the door preview: the three most recent, in the static HTML too
-    _inject("utkarsh.html", '<ul class="plist" id="pov-peek"></ul>',
-            "".join(f'<li><span class="d">{e(_date(p))}</span><b>{e(p["t"])}</b></li>'
-                    for p in data["povs"][:3]))
+    # the shelf tiles, in the static HTML too
+    _inject("utkarsh.html", '<div class="shelves" id="pov-shelves"></div>',
+            "".join(f'<button type="button" aria-pressed="false">{e(k)}</button>' for k in shelves))
     # belihaazi.html: every room (poems visible, the rest hidden until their tab is opened)
     hi = lambda s: bool(re.search("[ऀ-ॿ]", s))
     out = [_card(f"poems/{i['s']}/", i.get("img"), i["t"], _date(i), hi=hi(i["t"])) for i in data["poems"]]

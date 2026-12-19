@@ -143,12 +143,12 @@ a{color:inherit}
 .povlist .sh{font-family:var(--mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--grey);white-space:nowrap}
 @media (max-width:620px){.povlist a{grid-template-columns:1fr}.povlist .sh{display:none}}
 
-.room .plist{grid-column:1/-1;grid-row:3;margin:14px 0 0;padding:0;list-style:none;display:grid;gap:0;border-top:2px solid rgba(14,14,12,.14)}
-.room[open] .plist{display:none}
-.room .plist li{display:grid;grid-template-columns:7.5em 1fr;gap:18px;align-items:baseline;padding:10px 0;border-bottom:2px solid rgba(14,14,12,.14)}
-.room .plist .d{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--grey)}
-.room .plist b{font-size:clamp(16px,1.35vw,19px);font-weight:700;line-height:1.25}
-@media (max-width:620px){.room .plist li{grid-template-columns:1fr;gap:2px}}
+.shelves{grid-column:1/-1;grid-row:2;display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.shelves button{appearance:none;background:var(--paper);border:var(--rule);font:inherit;font-weight:800;font-stretch:70%;
+  text-transform:uppercase;font-size:clamp(15px,1.3vw,18px);letter-spacing:.01em;padding:12px 20px;cursor:pointer;color:var(--ink);
+  box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s,background .12s}
+.shelves button:hover,.shelves button:focus-visible{background:var(--chrome);transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.shelves button[aria-pressed="true"]{background:var(--ultra);color:#fff}
 
 /* the belihaazi door is a link, not a drawer */
 a.room.door{display:grid;grid-template-columns:auto 1fr;gap:6px 24px;align-items:center;text-decoration:none;
@@ -339,9 +339,8 @@ footer a{text-decoration:none;border-bottom:2px solid var(--ink)}
 <details class="room" id="povs">
   <summary>
     <h2 class="c rh">POVs</h2>
-    <span class="rn" id="pov-n">POVs</span>
     <span class="rt" aria-hidden="true"></span>
-    <ul class="plist" id="pov-peek"></ul>
+    <div class="shelves" id="pov-shelves"></div>
     <p class="rl" id="pov-latest"></p>
   </summary>
   <div class="body">
@@ -522,7 +521,7 @@ fetch('data.json').then(r=>r.json()).then(D=>{
     const list=D.povs.filter(p=>s==='All'||p.shelf===s);
     const mkRow=(p)=>{
       const a=document.createElement('a');a.href=`povs/${p.s}/`;
-      a.innerHTML=`<span class="d">${Reader.date(p)}</span><b>${esc(p.t)}</b><span class="sh">${esc(p.shelf||'')}</span>`;
+      a.innerHTML=`<span class="d">${Reader.date(p)}</span><b>${esc(p.t)}</b>`;
       a.addEventListener('click',e=>{e.preventDefault();Reader.open(p,'povs')});
       return a;
     };
@@ -535,13 +534,24 @@ fetch('data.json').then(r=>r.json()).then(D=>{
       m.appendChild(mb);cards.after(m);
     }
   }
-  const pn=document.getElementById('pov-n');if(pn)pn.textContent=`${D.povs.length} pieces`;
-  const pl=document.getElementById('pov-latest');
-  if(pl)pl.innerHTML=`${D.povs.length} pieces across ${SHELVES.length-1} shelves \u2014 context and India, the craft of behavioural science, systems and everyday design, culture and society.`;
-  const pp=document.getElementById('pov-peek');
-  if(pp)pp.innerHTML=D.povs.slice(0,3).map(p=>`<li><span class="d">${Reader.date(p)}</span><b>${esc(p.t)}</b></li>`).join('');
+  // the door is the shelves themselves: pick one, it opens there
+  const sv=document.getElementById('pov-shelves'),room=document.getElementById('povs');
+  if(sv){
+    sv.innerHTML='';   // replace the prerendered tiles rather than adding to them
+    SHELVES.filter(s=>s!=='All').forEach(name=>{
+      const b=document.createElement('button');b.type='button';b.textContent=name;b.setAttribute('aria-pressed','false');
+      b.addEventListener('click',e=>{
+        e.preventDefault();e.stopPropagation();
+        sv.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));
+        b.setAttribute('aria-pressed','true');
+        show(name);room.open=true;
+        setTimeout(()=>room.scrollIntoView({behavior:'smooth',block:'start'}),60);
+      });
+      sv.appendChild(b);
+    });
+  }
   SHELVES.forEach(s=>{const b=document.createElement('button');b.type='button';b.role='tab';b.dataset.s=s;
-    const n=s==='All'?D.povs.length:D.povs.filter(p=>p.shelf===s).length;b.textContent=`${s} (${n})`;b.addEventListener('click',()=>show(s));tabs.appendChild(b)});
+    b.textContent=s;b.addEventListener('click',()=>show(s));tabs.appendChild(b)});
   show('All');
 });
 </script>

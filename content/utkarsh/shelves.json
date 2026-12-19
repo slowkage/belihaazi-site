@@ -1,41 +1,45 @@
 {
-  "Context and India": [
-    "What is your India like",
-    "Lazy Contextual",
+  "Context": [
     "India is a Time Machine",
-    "Distance creates",
+    "What is your India like",
+    "Punjab",
     "Migrant consumer",
-    "The key to solving",
     "Solving for India",
-    "Annoying BeSci",
-    "Bhojpuri",
+    "Lazy Contextual",
+    "The key to solving",
     "Times that you live"
   ],
-  "Craft of behavioural science": [
-    "sherlocks",
-    "emergence",
-    "Intuition",
-    "degree in psychology",
-    "Reacting vs",
-    "Pedantics",
-    "signboard",
+  "Behaviour": [
+    "Know your defaults",
     "Look back",
-    "Know your defaults"
+    "Reacting vs",
+    "Distance creates",
+    "Bhojpuri",
+    "Annoying BeSci"
   ],
-  "Systems and everyday design": [
-    "Tourism",
-    "Accountability",
+  "Systems": [
     "Rigged",
     "Rental",
+    "Tourism",
+    "Mental Health Industry",
     "Mental health day",
-    "Mental Health Industry"
+    "Accountability",
+    "Human-AI Relationship"
   ],
-  "Culture and society": [
-    "Hacked Intelligence",
+  "Meaning": [
     "Ganesha",
     "Miyazaki",
-    "Rakhi",
+    "Hacked Intelligence",
     "GenZ",
-    "Pronouns"
+    "Pronouns",
+    "Rakhi"
+  ],
+  "Practice": [
+    "sherlocks",
+    "Intuition",
+    "emergence",
+    "degree in psychology",
+    "Pedantics",
+    "signboard"
   ]
 }
