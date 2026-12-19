@@ -166,8 +166,8 @@ svg.rig{position:absolute;left:0;top:44px;width:100%;height:calc(100% - 44px);ov
         <circle cx="520" cy="300" r="200" fill="none" stroke="#E6E2D6" stroke-width="3"/>
         <circle cx="520" cy="300" r="168" fill="none" stroke="#E6E2D6" stroke-width="1.5" opacity=".6"/>
         <g id="spokes" stroke="#E6E2D6" stroke-width="1.4" opacity=".3"></g>
-        <text font-family="IBM Plex Mono, monospace" font-size="12.5" letter-spacing="2.2" fill="#E6E2D6">
-          <textPath href="#ring" id="tp" textLength="1140" lengthAdjust="spacing">MEDIA · OPINIONS · HACKS · TRICKS · CONFUSION · BOTTLENECKS · HOT TAKES · BENCHMARKS · DASHBOARDS · URGENCY · </textPath>
+        <text font-family="IBM Plex Mono, monospace" font-size="12.5" letter-spacing="1.1" fill="#E6E2D6">
+          <textPath href="#ring" id="tp" textLength="1140" lengthAdjust="spacing">MEDIA · TRENDS · OPINIONS · HACKS · INTENTION–ACTION GAP · TRICKS · CONFUSION · MISALIGNMENTS · BOTTLENECKS · HOT TAKES · URGENCY · </textPath>
         </text>
       </g>
       <circle cx="520" cy="300" r="10" fill="#E6E2D6"/>
@@ -291,7 +291,7 @@ function placeButton(){
 }
 
 /* ---------- state ---------- */
-var BASE=0.0105,           // a slow wheel: about six seconds a turn
+var BASE=0.005,            // a very slow wheel: about 21 seconds a turn, slow enough to read
     speed=BASE, ang=0, t=0, legPh=0, legRate=1,
     stopped=false, stopT=0, collapse=0, settled=false,
     falter=null, nextFalter=260+Math.random()*160, off=0, puffClock=0, manWalk=0;
@@ -336,7 +336,7 @@ function frame(){
     }
     speed+=(target-speed)*.04;
   } else {
-    speed+=(0-speed)*.016; if(speed<.00025)speed=0;
+    speed+=(0-speed)*.018; if(speed<.00012)speed=0;
     rate=clamp(speed/BASE,0,1); droop=lerp(8,26,1-rate);
     if(speed===0)collapse=clamp(collapse+.012,0,1);
   }
@@ -346,7 +346,7 @@ function frame(){
 
   /* body: plodding gait, heavy bob, head hanging lower as it tires */
   legRate+=(rate-legRate)*.1;
-  legPh+=speed*14*legRate+(speed>0?.004:0);
+  legPh+=speed*26*legRate+(speed>0?.004:0);
   var stride=Math.sin(legPh)*7*(1-collapse), bob=Math.abs(Math.sin(legPh))*2.2*(1-collapse);
   lf.setAttribute('x2',(14+stride).toFixed(1));lb.setAttribute('x2',(-13-stride).toFixed(1));
   legs.setAttribute('opacity',(1-collapse).toFixed(2));
