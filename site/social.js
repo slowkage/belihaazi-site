@@ -284,7 +284,7 @@ function fab(){
   const bar = document.querySelector('.top, .bar'), canDock = document.body.hasAttribute('data-fab-dock');
   let docked = null;
   const place = () => {
-    const dock = canDock && scrollY < Math.min(innerHeight * 0.6, 480);
+    const dock = canDock && innerWidth >= 760 && scrollY < Math.min(innerHeight * 0.6, 480);   // phones: always floating
     if(dock !== docked){
       docked = dock; set(false);
       w.style.opacity = '0';
@@ -298,7 +298,7 @@ function fab(){
   };
   place();
   addEventListener('scroll', place, { passive: true });
-  addEventListener('resize', position);
+  addEventListener('resize', place);
 }
 
 /* ---------- auto-mount ---------- */
