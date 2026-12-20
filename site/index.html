@@ -59,9 +59,11 @@ a{color:inherit}
 .thot::after{content:"";position:absolute;left:18px;bottom:-11px;width:9px;height:9px;border-radius:50%;
   background:var(--night);border:3px solid var(--parch)}
 .thot.on{opacity:var(--f,1);transform:none}
-.thot.t0{left:16%;top:31%}.thot.t1{left:54%;top:27%}.thot.t2{left:12%;top:45%}.thot.t3{left:58%;top:40%}
-@media (max-width:759px){.thot{font-size:15px;max-width:76vw;white-space:normal}
-  .thot.t0{left:7%;top:20%}.thot.t1{left:31%;top:30%}.thot.t2{left:5%;top:40%}.thot.t3{left:27%;top:50%}}
+.thot.t0{left:8%;top:23%}.thot.t1{left:46%;top:23%}.thot.t2{left:22%;top:32%}.thot.t3{left:62%;top:32%}
+.thot.t4{left:6%;top:41%}.thot.t5{left:44%;top:41%}.thot.t6{left:26%;top:50%}
+@media (max-width:759px){.thot{font-size:13px;max-width:70vw;white-space:normal;padding:6px 11px}
+  .thot.t0{left:4%;top:14%}.thot.t1{left:20%;top:20.5%}.thot.t2{left:6%;top:27%}.thot.t3{left:22%;top:33.5%}
+  .thot.t4{left:4%;top:40%}.thot.t5{left:18%;top:46.5%}.thot.t6{left:8%;top:53%}}
 .nz{position:absolute;left:0;top:0;white-space:nowrap;font-family:var(--mono);color:var(--parch);pointer-events:none;letter-spacing:.14em;will-change:transform;opacity:var(--o,.05);animation:nzdrift var(--d,60s) linear infinite;transition:opacity 1s linear}
 .stick.nzoff .nz{opacity:0;visibility:hidden;transition:opacity 1s linear,visibility 0s linear 1s;animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.nz{display:none}}
@@ -260,6 +262,9 @@ a{color:inherit}
     <p class="thot t1" id="t1">Product to improve.</p>
     <p class="thot t2" id="t2">Trends to catch.</p>
     <p class="thot t3" id="t3">Decisions to make.</p>
+    <p class="thot t4" id="t4">Communication to land.</p>
+    <p class="thot t5" id="t5">Resources to allocate.</p>
+    <p class="thot t6" id="t6">Brand space to own.</p>
     <p class="lede" id="lede">Noise is the enemy of direction.</p>
     <button class="lever" id="stop" type="button" aria-label="Pull the lever to stop the wheel"><span class="slot"></span><span class="arm"><span class="knob"></span></span></button>
     <div class="say" id="say">
@@ -405,18 +410,18 @@ friend.face=-1;friend.up=1;friend.bob=.6;friend.droop=0;
 
 var FX=960;
 /* beat 2: the wall of it. Screen-space backdrop, three depths at three speeds. */
-var NZREP=4,camOut=false;
-var NZ=[{id:'nz1',top:.055,fs:11,op:.05,px:13,keep:1,
+var NZREP=4,camOut=false,saidOn=false,holding=false,releaseAt=0,baseSceneH=0,lastSY=0;
+var NZ=[{id:'nz1',top:.040,fs:11,op:.05,px:13,keep:1,
          txt:'WHY EVERY BRAND NEEDS AN AI STRATEGY \u00b7 7 TRENDS THAT WILL DEFINE 2027 \u00b7 THE DEATH OF THE FUNNEL \u00b7 '},
-        {id:'nz0',top:.125,fs:15,op:.09,px:24,
+        {id:'nz0',top:.095,fs:15,op:.09,px:24,
          txt:'#GROWTH \u00b7 #AIFIRST \u00b7 #FUTUREOFWORK \u00b7 #D2C \u00b7 #BUILDINPUBLIC \u00b7 #RETENTION \u00b7 '},
-        {id:'nz2',top:.195,fs:19,op:.14,px:36,
+        {id:'nz2',top:.150,fs:19,op:.14,px:36,
          txt:'+14% WoW \u00b7 THREE MORE DASHBOARDS \u00b7 Q4 TARGET \u00b7 NORTH STAR METRIC \u00b7 TOP OF FUNNEL \u00b7 '},
         {id:'nz3',top:.605,fs:26,op:.10,px:58,keep:1,
          txt:'BENCHMARKS \u00b7 BEST PRACTICE \u00b7 CASE STUDIES \u00b7 WEBINARS \u00b7 NEWSLETTERS \u00b7 '}];
 NZ.forEach(function(n){n.el=$(n.id);n.box=$('nzw'+n.id.slice(2));n.el.textContent=n.txt});
 
-var THOTS=[$('t0'),$('t1'),$('t2'),$('t3')],vig=$('vig'),cu=$('cu'),wrest=$('wrest');
+var THOTS=['t0','t1','t2','t3','t4','t5','t6'].map($),vig=$('vig'),cu=$('cu'),wrest=$('wrest');
 
 /* ---------- the camera ----------
    One transform on the rig. It is described by where it looks (cx,cy) and how much
@@ -517,7 +522,8 @@ function setClear(c){var q=Math.round(c*50)/50;if(q===lastClear)return;lastClear
 var LITE=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4||innerWidth<760,
     visible=true,lastPc=-1,lastLab='',
     BASE=0.005,speed=BASE,ang=0,t=0,stopped=false,zeroT=0,settled=false,falter=null,nextFalter=320+Math.random()*200,carried=0;
-function stop(){if(stopped)return;stopped=true;stick.classList.add('nzoff');btn.style.opacity='';
+function stop(){if(stopped)return;stopped=true;holding=true;lastSY=window.scrollY||0;
+  stick.classList.add('nzoff');btn.style.opacity='';
   rigwrap.style.transition='transform 1.35s cubic-bezier(.22,.68,.3,1)';btn.classList.add('pulled');hint.style.opacity=0;setTimeout(function(){btn.classList.add('gone')},1400)}
 btn.addEventListener('click',stop);
 function progress(){var r=scene.getBoundingClientRect(),tot=scene.offsetHeight-stick.offsetHeight;return clamp(-r.top/(tot||1),0,1)}
@@ -529,11 +535,29 @@ var lastTs=0,lastPlace=0;
 function eased(a,f){return 1-Math.pow(1-a,f)}       // per-frame easing, corrected for frame time
 function frame(ts){
   var f=lastTs?Math.min(3,(ts-lastTs)/16.667):1;lastTs=ts;   // f = frames' worth of time since the last draw
+  if(holding){var sy=window.scrollY||0,sd=Math.abs(sy-lastSY);lastSY=sy;
+    if(sd>1)f=Math.min(30,f+sd/1.2)}        // scrolling fast-forwards the payoff, it never skips it
   t+=f;
   // the pull-out belongs to the reader: scroll drives it, damped so a flick still reads as a move
-  var pr=progress();camTarget=clamp((pr-.04)/.42,0,1);
+  if(!stopped){var pr=progress();camTarget=clamp((pr-.04)/.42,0,1);if(pr>.62)stop()}
   if(Math.abs(camTarget-camT)>.0004){camT+=(camTarget-camT)*eased(.06,f);applyCam();dressScene()}
-  if(!stopped&&pr>.72)stop();
+  /* Once the lever is down the payoff runs on a clock, but the reader is on a scroll.
+     So hold the scene open until the line has landed — and let scrolling fast-forward
+     the sequence rather than skip past it. */
+  if(holding){
+    var rc=scene.getBoundingClientRect(),
+        need=Math.min((-rc.top)+innerHeight*1.6,baseSceneH+innerHeight*5);
+    if(scene.offsetHeight<need)scene.style.height=need.toFixed(0)+'px';
+    if(saidOn&&!releaseAt)releaseAt=t+48;
+    if(releaseAt&&t>releaseAt){holding=false;
+      // give the borrowed scroll back without anything moving on screen
+      var sTop=(window.scrollY||0)+rc.top,oldH=scene.offsetHeight,passed=-rc.top;
+      scene.style.height='';
+      var newH=scene.offsetHeight;
+      if(passed<=oldH-innerHeight)window.scrollTo(0,sTop+Math.min(passed,Math.max(0,newH-innerHeight)));
+      else window.scrollTo(0,(window.scrollY||0)-(oldH-newH));
+    }
+  }
   var target=BASE,rate=1,carry=0,droop=8;
   if(!stopped){
     if(!falter&&t>nextFalter)falter=t;
@@ -580,15 +604,16 @@ function frame(ts){
   if(stopped&&speed===0)setClear(ease((t-zeroT)/90));
 
   if(stopped&&speed===0&&t-zeroT>168&&!settled){settled=true;stick.classList.add('settled');lede.style.opacity=0;
-    positionShout();shout.classList.add('on');
-    setTimeout(function(){say.classList.add('on')},800)}
+    positionShout();shout.classList.add('on')}
+  if(settled&&!saidOn&&t-zeroT>216){saidOn=true;say.classList.add('on')}
   if(!stopped&&t-lastPlace>30){lastPlace=t;placeButton()}
-  if(settled&&t-zeroT>260)return;          // everything has come to rest: stop drawing
+  if(settled&&t-zeroT>260&&!holding)return;          // everything has come to rest: stop drawing
   requestAnimationFrame(frame);
 }
 
-friend.x=FX;friend.y=GROUND;frameView();addEventListener('resize',frameView);
-if(!reduce)THOTS.forEach(function(el,i){setTimeout(function(){el.classList.add('on')},420+i*620)});
+friend.x=FX;friend.y=GROUND;frameView();baseSceneH=scene.offsetHeight;
+addEventListener('resize',function(){if(!holding){scene.style.height='';baseSceneH=scene.offsetHeight}frameView()});
+if(!reduce)THOTS.forEach(function(el,i){setTimeout(function(){el.classList.add('on')},400+i*360)});
 if('IntersectionObserver' in window)new IntersectionObserver(function(es){visible=es[0].isIntersecting}).observe(scene);
 
 if(reduce){
