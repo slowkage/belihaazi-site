@@ -35,11 +35,6 @@ a{color:inherit}
 :focus-visible{outline:3px solid var(--chrome);outline-offset:3px}
 .mono{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 
-.enter{position:fixed;inset:0;z-index:90;background:var(--night);display:grid;place-items:center;transition:opacity 1.2s ease}
-.enter.gone{opacity:0;pointer-events:none}
-.enter .compass{width:clamp(150px,30vw,228px);height:auto}
-.enter .compass #needle{transition:none}
-.enter .eword{position:absolute;bottom:13%;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--dim);transition:opacity .4s}
 
 .top{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;background:var(--night);border-bottom:var(--rule)}
 .top a{padding:14px 20px;text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
@@ -50,11 +45,23 @@ a{color:inherit}
 /* ---------- the wheel ---------- */
 .scene{position:relative;height:200vh}
 .stick{position:sticky;top:0;height:100vh;overflow:hidden}
-.rigwrap{position:absolute;left:0;top:44px;width:100%;height:calc(100% - 44px);
+.rigwrap{position:absolute;z-index:2;left:0;top:44px;width:100%;height:calc(100% - 44px);
   transform-origin:50% 74%;transition:transform 2.2s cubic-bezier(.4,0,.2,1)}
-.rigwrap{transform:var(--cam,none);transition:transform 1.35s cubic-bezier(.22,.68,.3,1)}
+.rigwrap{transform:var(--cam,none);transition:none}
 .stick.camout .rigwrap,.stick.settled .rigwrap{transform:scale(.8) translateY(9%)}
 @keyframes nzdrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+.nzw{position:absolute;z-index:1;left:0;overflow:hidden;pointer-events:none;width:100%}
+.vig{position:absolute;inset:0;z-index:4;pointer-events:none;
+  background:linear-gradient(90deg,var(--night) 0,rgba(246,246,242,0) 20%,rgba(246,246,242,0) 80%,var(--night) 100%)}
+.thot{position:absolute;z-index:5;max-width:40vw;padding:8px 14px;background:var(--night);border:var(--rule);
+  border-radius:16px;font-family:var(--verse);font-style:italic;font-size:clamp(15px,1.5vw,23px);line-height:1.15;
+  color:var(--parch);opacity:0;transform:translateY(10px);transition:opacity .5s ease,transform .5s ease;white-space:nowrap}
+.thot::after{content:"";position:absolute;left:18px;bottom:-11px;width:9px;height:9px;border-radius:50%;
+  background:var(--night);border:3px solid var(--parch)}
+.thot.on{opacity:var(--f,1);transform:none}
+.thot.t0{left:16%;top:31%}.thot.t1{left:54%;top:27%}.thot.t2{left:12%;top:45%}.thot.t3{left:58%;top:40%}
+@media (max-width:759px){.thot{font-size:15px;max-width:76vw;white-space:normal}
+  .thot.t0{left:7%;top:20%}.thot.t1{left:31%;top:30%}.thot.t2{left:5%;top:40%}.thot.t3{left:27%;top:50%}}
 .nz{position:absolute;left:0;top:0;white-space:nowrap;font-family:var(--mono);color:var(--parch);pointer-events:none;letter-spacing:.14em;will-change:transform;opacity:var(--o,.05);animation:nzdrift var(--d,60s) linear infinite;transition:opacity 1s linear}
 .stick.nzoff .nz{opacity:0;visibility:hidden;transition:opacity 1s linear,visibility 0s linear 1s;animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.nz{display:none}}
@@ -73,6 +80,7 @@ a{color:inherit}
 .lede{position:absolute;left:50%;top:clamp(98px,13vh,130px);transform:translateX(-50%);z-index:5;width:min(1000px,92vw);
   text-align:center;margin:0;font-size:clamp(19px,2.2vw,30px);line-height:1.2;font-weight:900;font-stretch:96%;color:var(--ink);transition:opacity 1s ease}
 .lede b{color:var(--parch);font-weight:700}
+@media (min-width:760px){.lede{left:70%;right:3vw;top:21%;width:auto;transform:none;text-align:left;border-top:var(--rule);padding-top:16px;font-size:clamp(20px,1.9vw,30px)}}
 .lever{position:absolute;z-index:6;appearance:none;background:none;border:0;padding:0;cursor:pointer;
   width:58px;height:104px;transition:opacity .8s}
 .lever .slot{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:46px;height:18px;
@@ -174,28 +182,11 @@ a{color:inherit}
   .lever{width:50px;height:92px}
   .hint{bottom:96px}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.enter{display:none}.card{animation:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{animation:none}}
 </style>
 </head>
 <body data-fab-dock>
 
-<div class="enter" id="enter" aria-hidden="true">
-  <svg class="compass" viewBox="0 0 200 200" fill="none">
-    <circle cx="100" cy="100" r="84" stroke="#0E0E0C" stroke-width="3"/>
-    <circle cx="100" cy="100" r="70" stroke="#0E0E0C" stroke-width="1" opacity=".35"/>
-    <g id="cticks" stroke="#0E0E0C" stroke-width="2"></g>
-    <text x="100" y="31" fill="#F2C12E" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="15" text-anchor="middle">N</text>
-    <text x="178" y="105" fill="#0E0E0C" font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle" opacity=".5">E</text>
-    <text x="100" y="183" fill="#0E0E0C" font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle" opacity=".5">S</text>
-    <text x="22" y="105" fill="#0E0E0C" font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle" opacity=".5">W</text>
-    <g id="needle" style="transform-origin:100px 100px">
-      <polygon points="100,38 109,100 91,100" fill="#F2C12E"/>
-      <polygon points="100,162 109,100 91,100" fill="#0E0E0C"/>
-    </g>
-    <circle cx="100" cy="100" r="7" fill="#0E0E0C"/>
-  </svg>
-  <div class="eword" id="eword">Finding north</div>
-</div>
 
 <nav class="top">
   <a href="utkarsh.html">Utkarsh Singh</a>
@@ -225,27 +216,50 @@ a{color:inherit}
           <path d="M360 520 L424 520 M616 520 L680 520"/>
         </g>
       </svg>
-      <!-- the noise behind the wheel: its own layers, moved by the GPU -->
-      <div class="nz" id="nz0" aria-hidden="true"></div>
-      <div class="nz" id="nz1" aria-hidden="true"></div>
-      <div class="nz" id="nz2" aria-hidden="true"></div>
       <!-- the wheel: its own layer, turned by the GPU, never repainted -->
       <div class="wheelbox" id="wheelbox" aria-hidden="true">
         <svg viewBox="312 92 416 416">
           <defs><path id="ring" d="M 520 300 m -183 0 a 183 183 0 1 1 366 0 a 183 183 0 1 1 -366 0"/></defs>
+          <g id="wrest">
           <circle cx="520" cy="300" r="200" fill="none" stroke="#0E0E0C" stroke-width="3"/>
-          <circle cx="520" cy="300" r="168" fill="none" stroke="#0E0E0C" stroke-width="1.5" opacity=".6"/>
           <g id="spokes" stroke="#0E0E0C" stroke-width="1.4" opacity=".3"></g>
           <text font-family="IBM Plex Mono, monospace" font-size="14" letter-spacing="1.2" fill="#0E0E0C">
             <textPath href="#ring" textLength="1140" lengthAdjust="spacing">MEDIA · TARGETS · TRENDS · DEADLINES · OPINIONS · INTENTION–ACTION GAP · KPIs · BOTTLENECKS · CONFUSION · URGENCY · </textPath>
           </text>
           <circle cx="520" cy="300" r="10" fill="#0E0E0C"/>
+          </g>
+          <circle id="winner" cx="520" cy="300" r="168" fill="none" stroke="#0E0E0C" stroke-width="3" opacity="0"/>
+          <g id="wticks" stroke="#0E0E0C" stroke-width="2.2" opacity=".3"></g>
         </svg>
       </div>
+      <!-- what the runner is actually watching, on a post in front of it -->
+      <svg class="layer" id="cu" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <path id="cug" fill="none" stroke="#0E0E0C" stroke-width="3"/>
+        <g id="cudash">
+          <path id="cupost" stroke="#0E0E0C" stroke-width="3"/>
+          <rect x="578" y="398" width="52" height="40" fill="#F6F6F2" stroke="#0E0E0C" stroke-width="3"/>
+          <g fill="#0E0E0C">
+            <rect x="584" y="424" width="5" height="8"/><rect x="593" y="417" width="5" height="15"/>
+            <rect x="602" y="421" width="5" height="11"/><rect x="611" y="412" width="5" height="20"/>
+          </g>
+          <path d="M584 409l9-4 9 5 10-7" fill="none" stroke="#0E0E0C" stroke-width="1.6" opacity=".55"/>
+          <circle cx="624" cy="404" r="2.2" fill="#F2C12E" stroke="#0E0E0C" stroke-width="1"/>
+        </g>
+      </svg>
       <div class="shout" id="shout" aria-hidden="true"><span>That was exhausting.</span></div>
       <!-- each hamster is its own small layer, added by the script -->
     </div>
 
+    <!-- beat 2: the wall of it, three depths at three speeds -->
+    <div class="nzw" id="nzw0" aria-hidden="true"><div class="nz" id="nz0"></div></div>
+    <div class="nzw" id="nzw1" aria-hidden="true"><div class="nz" id="nz1"></div></div>
+    <div class="nzw" id="nzw2" aria-hidden="true"><div class="nz" id="nz2"></div></div>
+    <div class="nzw" id="nzw3" aria-hidden="true"><div class="nz" id="nz3"></div></div>
+    <div class="vig" id="vig" aria-hidden="true"></div>
+    <p class="thot t0" id="t0">Consumers to understand.</p>
+    <p class="thot t1" id="t1">Product to improve.</p>
+    <p class="thot t2" id="t2">Trends to catch.</p>
+    <p class="thot t3" id="t3">Decisions to make.</p>
     <p class="lede" id="lede">Noise is the enemy of direction.</p>
     <button class="lever" id="stop" type="button" aria-label="Pull the lever to stop the wheel"><span class="slot"></span><span class="arm"><span class="knob"></span></span></button>
     <div class="say" id="say">
@@ -390,51 +404,95 @@ runner.inWheel=true;runner.bob=1;
 friend.face=-1;friend.up=1;friend.bob=.6;friend.droop=0;
 
 var FX=960;
-/* the noise behind the wheel: instances of the same thing the rim names */
+/* beat 2: the wall of it. Screen-space backdrop, three depths at three speeds. */
 var NZREP=4,camOut=false;
-var NZ=[{id:'nz0',y:286,fs:9,op:.055,sp:1,
-         txt:'+14% WoW \u00b7 GOING VIRAL \u00b7 Q4 TARGET \u00b7 BEST PRACTICE \u00b7 GROWTH HACK \u00b7 '},
-        {id:'nz1',y:352,fs:8,op:.042,sp:.62,
-         txt:'THREE MORE DASHBOARDS \u00b7 SHIP IT FASTER \u00b7 DO MORE WITH LESS \u00b7 NORTH STAR METRIC \u00b7 '},
-        {id:'nz2',y:424,fs:10.5,op:.055,sp:1.35,
-         txt:'ENGAGEMENT UP \u00b7 DOUBLE DOWN \u00b7 QUICK WIN \u00b7 TOP OF FUNNEL \u00b7 SCALE IT \u00b7 AI-FIRST \u00b7 '}];
-NZ.forEach(function(n){n.el=$(n.id);n.el.style.setProperty('--o',n.op)});
+var NZ=[{id:'nz1',top:.055,fs:11,op:.05,px:13,keep:1,
+         txt:'WHY EVERY BRAND NEEDS AN AI STRATEGY \u00b7 7 TRENDS THAT WILL DEFINE 2027 \u00b7 THE DEATH OF THE FUNNEL \u00b7 '},
+        {id:'nz0',top:.125,fs:15,op:.09,px:24,
+         txt:'#GROWTH \u00b7 #AIFIRST \u00b7 #FUTUREOFWORK \u00b7 #D2C \u00b7 #BUILDINPUBLIC \u00b7 #RETENTION \u00b7 '},
+        {id:'nz2',top:.195,fs:19,op:.14,px:36,
+         txt:'+14% WoW \u00b7 THREE MORE DASHBOARDS \u00b7 Q4 TARGET \u00b7 NORTH STAR METRIC \u00b7 TOP OF FUNNEL \u00b7 '},
+        {id:'nz3',top:.605,fs:26,op:.10,px:58,keep:1,
+         txt:'BENCHMARKS \u00b7 BEST PRACTICE \u00b7 CASE STUDIES \u00b7 WEBINARS \u00b7 NEWSLETTERS \u00b7 '}];
+NZ.forEach(function(n){n.el=$(n.id);n.box=$('nzw'+n.id.slice(2));n.el.textContent=n.txt});
 
-/* the camera: fit a rectangle of the scene to the viewport, as one transform */
-function setCam(narrow){
-  var r=narrow?[330,40,560,700]:[300,235,620,340],W=bgS.clientWidth,H=bgS.clientHeight;
+var THOTS=[$('t0'),$('t1'),$('t2'),$('t3')],vig=$('vig'),cu=$('cu'),wrest=$('wrest');
+
+/* ---------- the camera ----------
+   One transform on the rig. It is described by where it looks (cx,cy) and how much
+   of the scene is across the frame (w), and it fits that width to the viewport.
+   camT 0 = in close on the runner, 1 = the whole wheel.                            */
+var CAM_A={cx:520,cy:400,w:300},CAM_B={cx:610,cy:405,w:620},camT=0,camTarget=0,lastCamQ=-1;
+function camFrames(narrow){
+  CAM_A=narrow?{cx:520,cy:338,w:240}:{cx:520,cy:400,w:300};
+  CAM_B=narrow?{cx:610,cy:390,w:560}:{cx:610,cy:405,w:620};
+}
+function applyCam(){
+  var W=bgS.clientWidth,H=bgS.clientHeight;
   if(!W||!H||!M.k)return;
-  var Z=Math.min(W/(r[2]*M.k),H/(r[3]*M.k)),
-      cx=M.ox+(r[0]+r[2]/2-M.vb[0])*M.k,cy=M.oy+(r[1]+r[3]/2-M.vb[1])*M.k,
-      oy=parseFloat(getComputedStyle(rigwrap).transformOrigin.split(' ')[1])||H/2,
-      tx=(W/2-cx)*Z, ty=H/2-oy+Z*(oy-cy);
-  rigwrap.style.transition='none';
-  rigwrap.style.setProperty('--cam','translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px) scale('+Z.toFixed(4)+')');
-  void rigwrap.offsetWidth; rigwrap.style.transition='';
+  var e=camT<=0?0:camT>=1?1:camT,
+      w=CAM_A.w*Math.pow(CAM_B.w/CAM_A.w,e),      // zoom reads evenly when it runs in log space
+      cx=lerp(CAM_A.cx,CAM_B.cx,e),cy=lerp(CAM_A.cy,CAM_B.cy,e),
+      Z=W/(w*M.k),
+      cxp=M.ox+(cx-M.vb[0])*M.k,cyp=M.oy+(cy-M.vb[1])*M.k,
+      oy=parseFloat(getComputedStyle(rigwrap).transformOrigin.split(' ')[1])||H/2;
+  rigwrap.style.setProperty('--cam','translate('+((W/2-cxp)*Z).toFixed(1)+'px,'+(H/2-oy+Z*(oy-cyp)).toFixed(1)+'px) scale('+Z.toFixed(4)+')');
+}
+var cug=$('cug'),cupost=$('cupost'),cudash=$('cudash'),winner=$('winner');
+/* ground: a straight line that bends into the wheel's own rim as the camera pulls out */
+function groundY(x,c){var dx=x-CX,r2=RIN*RIN-dx*dx;return lerp(CY+RIN,CY+(r2>0?Math.sqrt(r2):0),c)}
+function setGround(c){var d='';
+  for(var i=0;i<=28;i++){var a=(-1+i/14)*68*Math.PI/180,x=CX+RIN*Math.sin(a);
+    d+=(i?'L':'M')+x.toFixed(1)+' '+groundY(x,c).toFixed(1)}
+  cug.setAttribute('d',d);
+  cupost.setAttribute('d','M603 438V'+groundY(603,c).toFixed(1));
+}
+function sstep(v,a,b){v=(v-a)/(b-a);return v<0?0:v>1?1:v*v*(3-2*v)}
+/* what belongs to which beat */
+function dressScene(){
+  var q=Math.round(camT*40)/40;if(q===lastCamQ)return;lastCamQ=q;
+  var near=1-sstep(camT,0,.34),            // close-up furniture
+      rim=sstep(camT,.34,.80),             // the wheel closing around it
+      world=sstep(camT,.45,.92),           // ground, light, goals
+      said=sstep(camT,.70,1);              // the line, once there is a wheel to say it about
+  NZ.forEach(function(n){n.el.style.setProperty('--o',(n.op*near).toFixed(3))});
+  THOTS.forEach(function(el){el.style.setProperty('--f',near.toFixed(3))});
+  vig.style.opacity=near.toFixed(3); cudash.style.opacity=(1-sstep(camT,.08,.45)).toFixed(3);
+  wrest.style.opacity=rim.toFixed(3); bgS.style.opacity=world.toFixed(3);
+  setGround(sstep(camT,.06,.62));                       // the ground becomes the rim
+  cug.style.opacity=(1-sstep(camT,.64,.84)).toFixed(3);  // and hands over to the real one
+  winner.setAttribute('opacity',sstep(camT,.62,.82).toFixed(3));
+  if(!stopped){lede.style.opacity=said.toFixed(3);btn.style.opacity=said.toFixed(3);
+    btn.style.pointerEvents=said>.9?'auto':'none';
+    var want=said>.5?'Pull the lever, or scroll':'Scroll';
+    if(hint.textContent!==want)hint.textContent=want}
 }
 function frameView(){
   var narrow=stick.clientWidth<760;
   var vb=narrow?[300,-40,720,720]:[0,0,1200,700];FX=narrow?820:850;
-  bgS.setAttribute('viewBox',vb.join(' '));
+  bgS.setAttribute('viewBox',vb.join(' '));cu.setAttribute('viewBox',vb.join(' '));
   var W=bgS.clientWidth,H=bgS.clientHeight,k=Math.min(W/vb[2],H/vb[3]),ox=(W-vb[2]*k)/2,oy=(H-vb[3]*k)/2;
   M={vb:vb,k:k,ox:ox,oy:oy};if(window.runner){sizeHam(runner);sizeHam(friend);drawHam(runner,t,0);drawHam(friend,t,0);if(settled)positionShout()}
   Object.assign(wheelbox.style,{left:(ox+(312-vb[0])*k).toFixed(1)+'px',top:(oy+(92-vb[1])*k).toFixed(1)+'px',
     width:(416*k).toFixed(1)+'px',height:(416*k).toFixed(1)+'px'});
-  // the drifting noise is desktop-only: on a phone it is barely visible and costs real frames
-  NZ.forEach(function(n){if(LITE){n.el.style.display='none';return}
-    n.el.style.top=(oy+(n.y-vb[1])*k).toFixed(1)+'px';
-    n.el.style.fontSize=(n.fs*k).toFixed(2)+'px';
-    n.el.textContent=n.txt;var w=n.el.scrollWidth||1,      // one run of the words
-        reps=2*Math.max(1,Math.ceil(W/w));                   // just enough to loop seamlessly
+  var SH=stick.clientHeight;
+  // a phone keeps the two outer depths only: four moving text layers cost real frames there
+  NZ.forEach(function(n){if(LITE&&!n.keep){n.box.style.display='none';return}
+    var fs=narrow?Math.round(n.fs*.8):n.fs;
+    n.box.style.top=(SH*n.top).toFixed(0)+'px';
+    n.box.style.height=(fs*1.9).toFixed(0)+'px';n.el.style.fontSize=fs+'px';
+    n.el.textContent=n.txt;var w1=n.el.scrollWidth||1,
+        reps=2*Math.max(1,Math.ceil(W/w1));
     n.el.textContent=new Array(reps+1).join(n.txt);
-    n.el.style.setProperty('--d',(reps/2*w/(54*k*n.sp)).toFixed(2)+'s')});
-  setCam(narrow);
+    n.el.style.setProperty('--d',(reps/2*w1/n.px).toFixed(2)+'s')});
+  camFrames(narrow);applyCam();dressScene();
+  R_END=FX-68;
   if(!stopped){friend.x=FX;friend.y=GROUND}
   placeButton();
 }
 function positionShout(){
   if(!M.k)return;
-  var sx=M.ox+(834-M.vb[0])*M.k, sy=M.oy+(452-M.vb[1])*M.k;
+  var sx=M.ox+((FX-34)-M.vb[0])*M.k, sy=M.oy+(452-M.vb[1])*M.k;
   shout.style.left=sx.toFixed(1)+'px'; shout.style.top=sy.toFixed(1)+'px';
 }
 function placeButton(){
@@ -459,19 +517,23 @@ function setClear(c){var q=Math.round(c*50)/50;if(q===lastClear)return;lastClear
 var LITE=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4||innerWidth<760,
     visible=true,lastPc=-1,lastLab='',
     BASE=0.005,speed=BASE,ang=0,t=0,stopped=false,zeroT=0,settled=false,falter=null,nextFalter=320+Math.random()*200,carried=0;
-function stop(){if(stopped)return;stopped=true;stick.classList.add('nzoff');btn.classList.add('pulled');hint.style.opacity=0;setTimeout(function(){btn.classList.add('gone')},1400)}
+function stop(){if(stopped)return;stopped=true;stick.classList.add('nzoff');btn.style.opacity='';
+  rigwrap.style.transition='transform 1.35s cubic-bezier(.22,.68,.3,1)';btn.classList.add('pulled');hint.style.opacity=0;setTimeout(function(){btn.classList.add('gone')},1400)}
 btn.addEventListener('click',stop);
 function progress(){var r=scene.getBoundingClientRect(),tot=scene.offsetHeight-stick.offsetHeight;return clamp(-r.top/(tot||1),0,1)}
 
 // where the two end up, side by side, looking back at the wheel
-var R_END=800,F_END=868;
+var R_END=782;   // set from FX: the runner lands a body's width from the friend
 
 var lastTs=0,lastPlace=0;
 function eased(a,f){return 1-Math.pow(1-a,f)}       // per-frame easing, corrected for frame time
 function frame(ts){
   var f=lastTs?Math.min(3,(ts-lastTs)/16.667):1;lastTs=ts;   // f = frames' worth of time since the last draw
   t+=f;
-  if(!stopped&&progress()>.3)stop();
+  // the pull-out belongs to the reader: scroll drives it, damped so a flick still reads as a move
+  var pr=progress();camTarget=clamp((pr-.04)/.42,0,1);
+  if(Math.abs(camTarget-camT)>.0004){camT+=(camTarget-camT)*eased(.06,f);applyCam();dressScene()}
+  if(!stopped&&pr>.72)stop();
   var target=BASE,rate=1,carry=0,droop=8;
   if(!stopped){
     if(!falter&&t>nextFalter)falter=t;
@@ -501,7 +563,7 @@ function frame(ts){
       runner.lie=0;var hk=ease((s2-75)/65);
       if(runner.inWheel)runner.inWheel=false;
       runner.x=lerp(CX,R_END,hk);runner.y=lerp(CY+RIN,GROUND,hk)-Math.sin(Math.PI*hk)*46;
-      runner.stride+=.22*f;runner.droop=lerp(20,6,hk);
+      runner.stride+=.07*f;runner.droop=lerp(20,6,hk);
     } else {runner.x=R_END;runner.y=GROUND;runner.face=-1;runner.up=ease((s2-140)/25);runner.droop=0}
   }
 
@@ -509,10 +571,9 @@ function frame(ts){
   if(stopped&&speed===0){
     var f2=t-zeroT;
     if(f2<8){}
-    else if(f2<20){friend.up=1-ease((f2-8)/12)}
-    else if(f2<110){friend.up=0;friend.x=lerp(FX,F_END,ease((f2-20)/90));friend.stride+=.2*f}
-    else if(f2<125){friend.x=F_END}
-    else{friend.up=ease((f2-125)/25)}
+    else if(f2<26){friend.up=1-ease((f2-8)/18)}      // drops off its haunches to haul the lever down
+    else if(f2<128){friend.up=0}                      // stays at the lever and watches
+    else{friend.up=ease((f2-128)/25)}                 // sits up once the runner is beside it
   }
   if(visible){drawHam(runner,t,f);drawHam(friend,t,f)}
   if(stopped&&speed===0&&t-zeroT>112&&!camOut){camOut=true;stick.classList.add('camout')}
@@ -527,12 +588,16 @@ function frame(ts){
 }
 
 friend.x=FX;friend.y=GROUND;frameView();addEventListener('resize',frameView);
+if(!reduce)THOTS.forEach(function(el,i){setTimeout(function(){el.classList.add('on')},420+i*620)});
 if('IntersectionObserver' in window)new IntersectionObserver(function(es){visible=es[0].isIntersecting}).observe(scene);
 
 if(reduce){
   stopped=true;speed=0;btn.classList.add('pulled','gone');hint.style.opacity=0;
   runner.inWheel=false;runner.x=R_END;runner.y=GROUND;runner.face=-1;runner.up=1;runner.droop=0;
-  friend.x=F_END;friend.up=1;drawHam(runner,0,0);drawHam(friend,0,0);setClear(1);
+  friend.x=FX;friend.up=1;drawHam(runner,0,0);drawHam(friend,0,0);setClear(1);
+  camT=camTarget=1;applyCam();dressScene();
+  [vig,cu].forEach(function(e){e.style.display='none'});
+  THOTS.forEach(function(e){e.style.display='none'});NZ.forEach(function(n){n.box.style.display='none'});
   stick.classList.add('camout','settled','nzoff');positionShout();shout.classList.add('on');say.classList.add('on');lede.style.opacity=0;
 } else requestAnimationFrame(frame);
 
@@ -555,23 +620,6 @@ nodes.forEach(function(n){n.addEventListener('click',function(){
   det.innerHTML='<div class="card"><h3>'+esc(d.h)+'</h3><p class="what">'+esc(d.what)+'</p><ul>'+d.li.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>';
 })});
 
-var en=$('enter');
-if(en&&!reduce){
-  var needle=$('needle'),eword=$('eword'),tg=$('cticks');
-  for(var ti=0;ti<36;ti++){var ta=ti*10*Math.PI/180,big=ti%9===0,r1=big?74:80,r2=84;
-    var ln=document.createElementNS(NS,'line');
-    ln.setAttribute('x1',(100+Math.sin(ta)*r1).toFixed(1));ln.setAttribute('y1',(100-Math.cos(ta)*r1).toFixed(1));
-    ln.setAttribute('x2',(100+Math.sin(ta)*r2).toFixed(1));ln.setAttribute('y2',(100-Math.cos(ta)*r2).toFixed(1));
-    ln.setAttribute('opacity',big?'.8':'.3');tg.appendChild(ln)}
-  // the needle hunts, spinning fast then swinging home to north
-  var st=null,DUR=1850,TURNS=3;
-  requestAnimationFrame(function step(ts){if(!st)st=ts;var k=clamp((ts-st)/DUR,0,1);
-    var v=1-Math.pow(1-k,3);                              // fast, then settling
-    var wobble=Math.sin(k*Math.PI*2)*Math.pow(1-k,1.5)*26; // a damped swing past north
-    needle.style.transform='rotate('+(v*TURNS*360+wobble).toFixed(2)+'deg)';
-    if(k>.72)eword.textContent='North';
-    if(k<1)requestAnimationFrame(step);else{needle.style.transform='rotate(0deg)';en.classList.add('gone');setTimeout(function(){en.remove()},1300)}})}
-else if(en)en.remove();
 })();
 </script>
 </body>
