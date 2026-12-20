@@ -52,7 +52,12 @@ a{color:inherit}
 .stick{position:sticky;top:0;height:100vh;overflow:hidden}
 .rigwrap{position:absolute;left:0;top:44px;width:100%;height:calc(100% - 44px);
   transform-origin:50% 74%;transition:transform 2.2s cubic-bezier(.4,0,.2,1)}
-.stick.settled .rigwrap{transform:scale(.8) translateY(9%)}
+.rigwrap{transform:var(--cam,none);transition:transform 1.35s cubic-bezier(.22,.68,.3,1)}
+.stick.camout .rigwrap,.stick.settled .rigwrap{transform:scale(.8) translateY(9%)}
+@keyframes nzdrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+.nz{position:absolute;left:0;top:0;white-space:nowrap;font-family:var(--mono);color:var(--parch);pointer-events:none;letter-spacing:.14em;will-change:transform;opacity:var(--o,.05);animation:nzdrift var(--d,60s) linear infinite;transition:opacity 1s linear}
+.stick.nzoff .nz{opacity:0;visibility:hidden;transition:opacity 1s linear,visibility 0s linear 1s;animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.nz{display:none}}
 .rigwrap svg.layer{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .wheelbox{position:absolute;left:0;top:0;will-change:transform;transform-origin:50% 50%}
 .wheelbox svg{display:block;width:100%;height:100%;overflow:visible}
@@ -220,6 +225,10 @@ a{color:inherit}
           <path d="M360 520 L424 520 M616 520 L680 520"/>
         </g>
       </svg>
+      <!-- the noise behind the wheel: its own layers, moved by the GPU -->
+      <div class="nz" id="nz0" aria-hidden="true"></div>
+      <div class="nz" id="nz1" aria-hidden="true"></div>
+      <div class="nz" id="nz2" aria-hidden="true"></div>
       <!-- the wheel: its own layer, turned by the GPU, never repainted -->
       <div class="wheelbox" id="wheelbox" aria-hidden="true">
         <svg viewBox="312 92 416 416">
@@ -227,8 +236,8 @@ a{color:inherit}
           <circle cx="520" cy="300" r="200" fill="none" stroke="#0E0E0C" stroke-width="3"/>
           <circle cx="520" cy="300" r="168" fill="none" stroke="#0E0E0C" stroke-width="1.5" opacity=".6"/>
           <g id="spokes" stroke="#0E0E0C" stroke-width="1.4" opacity=".3"></g>
-          <text font-family="IBM Plex Mono, monospace" font-size="12.5" letter-spacing="1.1" fill="#0E0E0C">
-            <textPath href="#ring" textLength="1140" lengthAdjust="spacing">MEDIA · TRENDS · OPINIONS · HACKS · INTENTION–ACTION GAP · TRICKS · CONFUSION · MISALIGNMENTS · BOTTLENECKS · HOT TAKES · URGENCY · </textPath>
+          <text font-family="IBM Plex Mono, monospace" font-size="14" letter-spacing="1.2" fill="#0E0E0C">
+            <textPath href="#ring" textLength="1140" lengthAdjust="spacing">MEDIA · TARGETS · TRENDS · DEADLINES · OPINIONS · INTENTION–ACTION GAP · KPIs · BOTTLENECKS · CONFUSION · URGENCY · </textPath>
           </text>
           <circle cx="520" cy="300" r="10" fill="#0E0E0C"/>
         </svg>
@@ -381,14 +390,45 @@ runner.inWheel=true;runner.bob=1;
 friend.face=-1;friend.up=1;friend.bob=.6;friend.droop=0;
 
 var FX=960;
+/* the noise behind the wheel: instances of the same thing the rim names */
+var NZREP=4,camOut=false;
+var NZ=[{id:'nz0',y:286,fs:9,op:.055,sp:1,
+         txt:'+14% WoW \u00b7 GOING VIRAL \u00b7 Q4 TARGET \u00b7 BEST PRACTICE \u00b7 GROWTH HACK \u00b7 '},
+        {id:'nz1',y:352,fs:8,op:.042,sp:.62,
+         txt:'THREE MORE DASHBOARDS \u00b7 SHIP IT FASTER \u00b7 DO MORE WITH LESS \u00b7 NORTH STAR METRIC \u00b7 '},
+        {id:'nz2',y:424,fs:10.5,op:.055,sp:1.35,
+         txt:'ENGAGEMENT UP \u00b7 DOUBLE DOWN \u00b7 QUICK WIN \u00b7 TOP OF FUNNEL \u00b7 SCALE IT \u00b7 AI-FIRST \u00b7 '}];
+NZ.forEach(function(n){n.el=$(n.id);n.el.style.setProperty('--o',n.op)});
+
+/* the camera: fit a rectangle of the scene to the viewport, as one transform */
+function setCam(narrow){
+  var r=narrow?[330,40,560,700]:[300,235,620,340],W=bgS.clientWidth,H=bgS.clientHeight;
+  if(!W||!H||!M.k)return;
+  var Z=Math.min(W/(r[2]*M.k),H/(r[3]*M.k)),
+      cx=M.ox+(r[0]+r[2]/2-M.vb[0])*M.k,cy=M.oy+(r[1]+r[3]/2-M.vb[1])*M.k,
+      oy=parseFloat(getComputedStyle(rigwrap).transformOrigin.split(' ')[1])||H/2,
+      tx=(W/2-cx)*Z, ty=H/2-oy+Z*(oy-cy);
+  rigwrap.style.transition='none';
+  rigwrap.style.setProperty('--cam','translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px) scale('+Z.toFixed(4)+')');
+  void rigwrap.offsetWidth; rigwrap.style.transition='';
+}
 function frameView(){
   var narrow=stick.clientWidth<760;
-  var vb=narrow?[300,-40,720,720]:[0,0,1200,700];FX=narrow?950:960;
+  var vb=narrow?[300,-40,720,720]:[0,0,1200,700];FX=narrow?820:850;
   bgS.setAttribute('viewBox',vb.join(' '));
   var W=bgS.clientWidth,H=bgS.clientHeight,k=Math.min(W/vb[2],H/vb[3]),ox=(W-vb[2]*k)/2,oy=(H-vb[3]*k)/2;
   M={vb:vb,k:k,ox:ox,oy:oy};if(window.runner){sizeHam(runner);sizeHam(friend);drawHam(runner,t,0);drawHam(friend,t,0);if(settled)positionShout()}
   Object.assign(wheelbox.style,{left:(ox+(312-vb[0])*k).toFixed(1)+'px',top:(oy+(92-vb[1])*k).toFixed(1)+'px',
     width:(416*k).toFixed(1)+'px',height:(416*k).toFixed(1)+'px'});
+  // the drifting noise is desktop-only: on a phone it is barely visible and costs real frames
+  NZ.forEach(function(n){if(LITE){n.el.style.display='none';return}
+    n.el.style.top=(oy+(n.y-vb[1])*k).toFixed(1)+'px';
+    n.el.style.fontSize=(n.fs*k).toFixed(2)+'px';
+    n.el.textContent=n.txt;var w=n.el.scrollWidth||1,      // one run of the words
+        reps=2*Math.max(1,Math.ceil(W/w));                   // just enough to loop seamlessly
+    n.el.textContent=new Array(reps+1).join(n.txt);
+    n.el.style.setProperty('--d',(reps/2*w/(54*k*n.sp)).toFixed(2)+'s')});
+  setCam(narrow);
   if(!stopped){friend.x=FX;friend.y=GROUND}
   placeButton();
 }
@@ -419,7 +459,7 @@ function setClear(c){var q=Math.round(c*50)/50;if(q===lastClear)return;lastClear
 var LITE=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4||innerWidth<760,
     visible=true,lastPc=-1,lastLab='',
     BASE=0.005,speed=BASE,ang=0,t=0,stopped=false,zeroT=0,settled=false,falter=null,nextFalter=320+Math.random()*200,carried=0;
-function stop(){if(stopped)return;stopped=true;btn.classList.add('pulled');hint.style.opacity=0;setTimeout(function(){btn.classList.add('gone')},1400)}
+function stop(){if(stopped)return;stopped=true;stick.classList.add('nzoff');btn.classList.add('pulled');hint.style.opacity=0;setTimeout(function(){btn.classList.add('gone')},1400)}
 btn.addEventListener('click',stop);
 function progress(){var r=scene.getBoundingClientRect(),tot=scene.offsetHeight-stick.offsetHeight;return clamp(-r.top/(tot||1),0,1)}
 
@@ -475,6 +515,7 @@ function frame(ts){
     else{friend.up=ease((f2-125)/25)}
   }
   if(visible){drawHam(runner,t,f);drawHam(friend,t,f)}
+  if(stopped&&speed===0&&t-zeroT>112&&!camOut){camOut=true;stick.classList.add('camout')}
   if(stopped&&speed===0)setClear(ease((t-zeroT)/90));
 
   if(stopped&&speed===0&&t-zeroT>168&&!settled){settled=true;stick.classList.add('settled');lede.style.opacity=0;
@@ -492,7 +533,7 @@ if(reduce){
   stopped=true;speed=0;btn.classList.add('pulled','gone');hint.style.opacity=0;
   runner.inWheel=false;runner.x=R_END;runner.y=GROUND;runner.face=-1;runner.up=1;runner.droop=0;
   friend.x=F_END;friend.up=1;drawHam(runner,0,0);drawHam(friend,0,0);setClear(1);
-  stick.classList.add('settled');positionShout();shout.classList.add('on');say.classList.add('on');lede.style.opacity=0;
+  stick.classList.add('camout','settled','nzoff');positionShout();shout.classList.add('on');say.classList.add('on');lede.style.opacity=0;
 } else requestAnimationFrame(frame);
 
 /* ---------- triangles: tap a corner ---------- */
