@@ -11,7 +11,9 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://belihaazi.com/#site","name":"belihaazi","alternateName":"Utkarsh Singh","url":"https://belihaazi.com/","author":{"@id":"https://belihaazi.com/utkarsh.html#person"}},{"@type":"Person","@id":"https://belihaazi.com/utkarsh.html#person","name":"Utkarsh Singh","alternateName":"belihaazi","jobTitle":"Context Architect & Strategist","description":"Context architect in India, at 1001 Stories. Consults for clarity rather than optimisation: analysing the noise organisations produce, through humans, systems and context. Writes as belihaazi.","worksFor":{"@type":"Organization","name":"1001 Stories","url":"https://1001stories.com"},"url":"https://belihaazi.com/utkarsh.html","image":"https://belihaazi.com/img/portrait.jpg","sameAs":["https://linkedin.com/in/belihaazi","https://belihaazi.medium.com","https://instagram.com/belihaazi"]}]}</script>
 <link rel="alternate" type="application/rss+xml" title="Utkarsh Singh · belihaazi" href="/feed.xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png"><link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,700..900&family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Nastaliq+Urdu:wght@600&family=IBM+Plex+Mono:wght@400&display=swap">
+<link rel="preload" href="fonts/plexmono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Archivo";src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}@font-face{font-family:"IBM Plex Mono";src:url(fonts/plexmono.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Cormorant Garamond";src:url(fonts/cormorant-i.woff2) format("woff2");font-style:italic;font-weight:500;font-display:swap}@font-face{font-family:"Noto Nastaliq Urdu";src:url(fonts/urdu.woff2) format("woff2");font-weight:600;font-display:swap}</style>
 <style>
 /* The wheel is the noise. Two hamsters stop it and look at it together.
    Then two triangles: where the problem lives, and what it's for. Each corner opens.
@@ -79,6 +81,7 @@ a{color:inherit}
 .lever.pulled .arm{transform:translateX(-50%) rotate(-72deg)}
 .lever.pulled{pointer-events:none}
 .lever.gone{opacity:0;pointer-events:none}
+.lever:not(.placed){opacity:0}
 .say{position:absolute;left:50%;top:clamp(64px,9vh,96px);transform:translate(-50%,-14px);z-index:6;width:min(640px,92vw);
   text-align:center;padding:clamp(18px,2.4vw,28px);border:var(--rule);background:var(--night);
   box-shadow:12px 12px 0 var(--ink);opacity:0;pointer-events:none;transition:opacity 1.3s ease,transform 1.3s ease}
@@ -135,7 +138,7 @@ a{color:inherit}
   background:var(--night);overflow:hidden;border-top:var(--rule);transition:background .5s ease}
 .dr:hover{background:var(--deep)}
 .dr.b{background:#07091A}
-.dr .vgc{position:absolute;inset:0;width:100%;height:100%}
+.dr .vgc{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .dr .inner{background:var(--paper);border:var(--rule);box-shadow:10px 10px 0 var(--ink);padding:clamp(18px,2.6vw,30px)}
 .dr.b .inner{background:#07091A;border-color:#EDE4CC;box-shadow:10px 10px 0 #EDE4CC}
 .dr.b h2{color:#EDE4CC}
@@ -299,8 +302,8 @@ a{color:inherit}
 </footer>
 
 <script src="config.js"></script>
-<script src="social.js"></script>
-<script src="paint.js"></script>
+<script src="social.js" defer></script>
+<script src="paint.js" defer></script>
 <script>
 (function(){
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -396,6 +399,7 @@ function positionShout(){
 }
 function placeButton(){
   var b=friend.box.getBoundingClientRect(),s=stick.getBoundingClientRect();if(!b.width)return;
+  btn.classList.add('placed');
   btn.style.left=clamp((b.left-s.left)+b.width*0.60,8,s.width-btn.offsetWidth-8)+'px';
   btn.style.top=((b.top-s.top)+b.height-btn.offsetHeight-2)+'px';
 }
