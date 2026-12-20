@@ -45,9 +45,10 @@ a{color:inherit}
 /* ---------- the wheel ---------- */
 .scene{position:relative;height:200vh}
 .stick{position:sticky;top:0;height:100vh;overflow:hidden}
-.rigwrap{position:absolute;z-index:2;left:0;top:44px;width:100%;height:calc(100% - 44px);
+.rigwrap{opacity:0;position:absolute;z-index:2;left:0;top:44px;width:100%;height:calc(100% - 44px);
   transform-origin:50% 74%;transition:transform 2.2s cubic-bezier(.4,0,.2,1)}
 .rigwrap{transform:var(--cam,none);transition:none}
+.stick.ready .rigwrap{opacity:1}
 .stick.camout .rigwrap,.stick.settled .rigwrap{transform:scale(.8) translateY(9%)}
 @keyframes nzdrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 .nzw{position:absolute;z-index:1;left:0;overflow:hidden;pointer-events:none;width:100%}
@@ -59,8 +60,8 @@ a{color:inherit}
 .thot::after{content:"";position:absolute;left:18px;bottom:-11px;width:9px;height:9px;border-radius:50%;
   background:var(--night);border:3px solid var(--parch)}
 .thot.on{opacity:var(--f,1);transform:none}
-.thot.t0{left:8%;top:23%}.thot.t1{left:46%;top:23%}.thot.t2{left:22%;top:32%}.thot.t3{left:62%;top:32%}
-.thot.t4{left:6%;top:41%}.thot.t5{left:44%;top:41%}.thot.t6{left:26%;top:50%}
+.thot.t0{left:6%;top:17%}.thot.t1{left:8.5%;top:24%}.thot.t2{left:11%;top:31%}.thot.t3{left:13.5%;top:38%}
+.thot.t4{left:16%;top:45%}.thot.t5{left:18.5%;top:52%}.thot.t6{left:21%;top:59%}
 @media (max-width:759px){.thot{font-size:13px;max-width:70vw;white-space:normal;padding:6px 11px}
   .thot.t0{left:4%;top:14%}.thot.t1{left:20%;top:20.5%}.thot.t2{left:6%;top:27%}.thot.t3{left:22%;top:33.5%}
   .thot.t4{left:4%;top:40%}.thot.t5{left:18%;top:46.5%}.thot.t6{left:8%;top:53%}}
@@ -79,11 +80,11 @@ a{color:inherit}
   border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:rotate(35deg) skew(-8deg)}
 .shout.on{opacity:1}
 @media (max-width:760px){.shout span{font-size:16px;padding:7px 12px}}
-.lede{position:absolute;left:50%;top:clamp(98px,13vh,130px);transform:translateX(-50%);z-index:5;width:min(1000px,92vw);
+.lede{opacity:0;position:absolute;left:50%;top:clamp(98px,13vh,130px);transform:translateX(-50%);z-index:5;width:min(1000px,92vw);
   text-align:center;margin:0;font-size:clamp(19px,2.2vw,30px);line-height:1.2;font-weight:900;font-stretch:96%;color:var(--ink);transition:opacity 1s ease}
 .lede b{color:var(--parch);font-weight:700}
 @media (min-width:760px){.lede{left:70%;right:3vw;top:21%;width:auto;transform:none;text-align:left;border-top:var(--rule);padding-top:16px;font-size:clamp(20px,1.9vw,30px)}}
-.lever{position:absolute;z-index:6;appearance:none;background:none;border:0;padding:0;cursor:pointer;
+.lever{opacity:0;position:absolute;z-index:6;appearance:none;background:none;border:0;padding:0;cursor:pointer;
   width:58px;height:104px;transition:opacity .8s}
 .lever .slot{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:46px;height:18px;
   background:var(--ink);border:3px solid var(--ink);border-radius:3px}
@@ -411,13 +412,13 @@ friend.face=-1;friend.up=1;friend.bob=.6;friend.droop=0;
 var FX=960;
 /* beat 2: the wall of it. Screen-space backdrop, three depths at three speeds. */
 var NZREP=4,camOut=false,saidOn=false,holding=false,releaseAt=0,baseSceneH=0,lastSY=0;
-var NZ=[{id:'nz1',top:.040,fs:11,op:.05,px:13,keep:1,
+var NZ=[{id:'nz1',top:.030,fs:11,op:.05,px:13,keep:1,
          txt:'WHY EVERY BRAND NEEDS AN AI STRATEGY \u00b7 7 TRENDS THAT WILL DEFINE 2027 \u00b7 THE DEATH OF THE FUNNEL \u00b7 '},
-        {id:'nz0',top:.095,fs:15,op:.09,px:24,
+        {id:'nz0',top:.072,fs:15,op:.09,px:24,
          txt:'#GROWTH \u00b7 #AIFIRST \u00b7 #FUTUREOFWORK \u00b7 #D2C \u00b7 #BUILDINPUBLIC \u00b7 #RETENTION \u00b7 '},
-        {id:'nz2',top:.150,fs:19,op:.14,px:36,
+        {id:'nz2',top:.114,fs:19,op:.14,px:36,
          txt:'+14% WoW \u00b7 THREE MORE DASHBOARDS \u00b7 Q4 TARGET \u00b7 NORTH STAR METRIC \u00b7 TOP OF FUNNEL \u00b7 '},
-        {id:'nz3',top:.605,fs:26,op:.10,px:58,keep:1,
+        {id:'nz3',top:.680,fs:26,op:.10,px:58,keep:1,
          txt:'BENCHMARKS \u00b7 BEST PRACTICE \u00b7 CASE STUDIES \u00b7 WEBINARS \u00b7 NEWSLETTERS \u00b7 '}];
 NZ.forEach(function(n){n.el=$(n.id);n.box=$('nzw'+n.id.slice(2));n.el.textContent=n.txt});
 
@@ -429,7 +430,7 @@ var THOTS=['t0','t1','t2','t3','t4','t5','t6'].map($),vig=$('vig'),cu=$('cu'),wr
    camT 0 = in close on the runner, 1 = the whole wheel.                            */
 var CAM_A={cx:520,cy:400,w:300},CAM_B={cx:610,cy:405,w:620},camT=0,camTarget=0,lastCamQ=-1;
 function camFrames(narrow){
-  CAM_A=narrow?{cx:520,cy:338,w:240}:{cx:520,cy:400,w:300};
+  CAM_A=narrow?{cx:520,cy:338,w:240}:{cx:520,cy:385,w:450};
   CAM_B=narrow?{cx:610,cy:390,w:560}:{cx:610,cy:405,w:620};
 }
 function applyCam(){
@@ -444,11 +445,15 @@ function applyCam(){
   rigwrap.style.setProperty('--cam','translate('+((W/2-cxp)*Z).toFixed(1)+'px,'+(H/2-oy+Z*(oy-cyp)).toFixed(1)+'px) scale('+Z.toFixed(4)+')');
 }
 var cug=$('cug'),cupost=$('cupost'),cudash=$('cudash'),winner=$('winner');
-/* ground: a straight line that bends into the wheel's own rim as the camera pulls out */
 function groundY(x,c){var dx=x-CX,r2=RIN*RIN-dx*dx;return lerp(CY+RIN,CY+(r2>0?Math.sqrt(r2):0),c)}
-function setGround(c){var d='';
-  for(var i=0;i<=28;i++){var a=(-1+i/14)*68*Math.PI/180,x=CX+RIN*Math.sin(a);
-    d+=(i?'L':'M')+x.toFixed(1)+' '+groundY(x,c).toFixed(1)}
+/* ground: a straight line that wraps itself into the wheel's rim as the camera pulls out.
+   Sampling the whole circle means it never shows an end once it starts curving. */
+function setGround(c){var d='',HALF=320,N=72;
+  for(var i=0;i<=N;i++){
+    var a=(i/(N/2)-1)*Math.PI,
+        x=lerp(CX+(i/(N/2)-1)*HALF,CX+RIN*Math.sin(a),c),
+        y=lerp(CY+RIN,CY+RIN*Math.cos(a),c);
+    d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}
   cug.setAttribute('d',d);
   cupost.setAttribute('d','M603 438V'+groundY(603,c).toFixed(1));
 }
@@ -583,12 +588,12 @@ function frame(ts){
     if(s2<30){runner.lie=ease(s2/30)}                                   // drops
     else if(s2<55){runner.lie=1;puff(runner,40,f)}                       // catches its breath
     else if(s2<75){runner.lie=1-ease((s2-55)/20)}                        // gets up
-    else if(s2<140){                                                     // hops out of the wheel
-      runner.lie=0;var hk=ease((s2-75)/65);
+    else if(s2<165){                                                     // hops out of the wheel
+      runner.lie=0;var hk=ease((s2-75)/90);
       if(runner.inWheel)runner.inWheel=false;
       runner.x=lerp(CX,R_END,hk);runner.y=lerp(CY+RIN,GROUND,hk)-Math.sin(Math.PI*hk)*46;
       runner.stride+=.07*f;runner.droop=lerp(20,6,hk);
-    } else {runner.x=R_END;runner.y=GROUND;runner.face=-1;runner.up=ease((s2-140)/25);runner.droop=0}
+    } else {runner.x=R_END;runner.y=GROUND;runner.face=-1;runner.up=ease((s2-165)/28);runner.droop=0}
   }
 
   /* the friend: watches, then walks over once the wheel has stopped */
@@ -596,22 +601,22 @@ function frame(ts){
     var f2=t-zeroT;
     if(f2<8){}
     else if(f2<26){friend.up=1-ease((f2-8)/18)}      // drops off its haunches to haul the lever down
-    else if(f2<128){friend.up=0}                      // stays at the lever and watches
-    else{friend.up=ease((f2-128)/25)}                 // sits up once the runner is beside it
+    else if(f2<168){friend.up=0}                      // stays at the lever and watches
+    else{friend.up=ease((f2-168)/28)}                 // sits up once the runner is beside it
   }
   if(visible){drawHam(runner,t,f);drawHam(friend,t,f)}
-  if(stopped&&speed===0&&t-zeroT>112&&!camOut){camOut=true;stick.classList.add('camout')}
+  if(stopped&&speed===0&&t-zeroT>135&&!camOut){camOut=true;stick.classList.add('camout')}
   if(stopped&&speed===0)setClear(ease((t-zeroT)/90));
 
-  if(stopped&&speed===0&&t-zeroT>168&&!settled){settled=true;stick.classList.add('settled');lede.style.opacity=0;
+  if(stopped&&speed===0&&t-zeroT>196&&!settled){settled=true;stick.classList.add('settled');lede.style.opacity=0;
     positionShout();shout.classList.add('on')}
-  if(settled&&!saidOn&&t-zeroT>216){saidOn=true;say.classList.add('on')}
+  if(settled&&!saidOn&&t-zeroT>244){saidOn=true;say.classList.add('on')}
   if(!stopped&&t-lastPlace>30){lastPlace=t;placeButton()}
-  if(settled&&t-zeroT>260&&!holding)return;          // everything has come to rest: stop drawing
+  if(settled&&t-zeroT>292&&!holding)return;          // everything has come to rest: stop drawing
   requestAnimationFrame(frame);
 }
 
-friend.x=FX;friend.y=GROUND;frameView();baseSceneH=scene.offsetHeight;
+friend.x=FX;friend.y=GROUND;frameView();stick.classList.add('ready');baseSceneH=scene.offsetHeight;
 addEventListener('resize',function(){if(!holding){scene.style.height='';baseSceneH=scene.offsetHeight}frameView()});
 if(!reduce)THOTS.forEach(function(el,i){setTimeout(function(){el.classList.add('on')},400+i*360)});
 if('IntersectionObserver' in window)new IntersectionObserver(function(es){visible=es[0].isIntersecting}).observe(scene);
