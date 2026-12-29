@@ -1,5 +1,21 @@
 [
   {
+    "title": "Rats, Nails and the Tandoori Tale",
+    "subtitle": "What happens when a measure becomes the target",
+    "slug": "rats-nails-and-the-tandoori-tale",
+    "label": "Framework",
+    "cover": "rats-nails-tandoori.jpg",
+    "pdf": "rats-nails-and-the-tandoori-tale.pdf",
+    "authors": [
+      "Utkarsh Singh"
+    ],
+    "summary": [
+      "A visual essay on Goodhart's Law: Hanoi's colonial rat bounty that bred more rats, Soviet nail quotas that produced unusable nails, and the ban on tandoors as the latest symptom of measuring the wrong thing.",
+      "KPIs are meant to be tick boxes, not the compass. When narrative precedes vision, systems reward optics over direction — sensors sprayed with water, tree drives without sapling survival, mouse-movement tracking in place of task engagement, GDP read as growth beside per-capita rankings.",
+      "It closes with the Abhimanyu Matrix, a framework plotting context awareness against context processing: the Trooper who falls back on KPIs, the General who optimises for optics, the Abhimanyu Conundrum of vision stuck in inaction, and the Arjun State where information intake and adaptation stay coherent."
+    ]
+  },
+  {
     "title": "Apna Sapna Money Money",
     "subtitle": "Less F.I.R.E. More A.A.A.G.",
     "slug": "apna-sapna-money-money",
