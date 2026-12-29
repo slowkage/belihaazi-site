@@ -392,6 +392,37 @@ def prerender_pages(data):
         talks.append(f'<a class="talk" href="{e(t.get("link") or "#talks")}"><div class="th">{im}</div><div class="tx">'
                      f'<span class="mono">{e(t.get("date", ""))}</span><b>{e(t["title"])}</b><span>{e(t.get("where", ""))}</span></div></a>')
     _inject("utkarsh.html", '<div class="cell talks" id="talk-grid"></div>', "".join(talks))
+    # utkarsh.html: the lecture record, as structured data a crawler can read
+    PERSON = f"{DOMAIN}/utkarsh.html#person"
+    MONTHS = {m: i + 1 for i, m in enumerate(
+        "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split())}
+    evs = []
+    for i, t in enumerate(data["talks"]):
+        bits = (t.get("date") or "").split()
+        iso = end_iso = None
+        if len(bits) == 3 and bits[1] in MONTHS:
+            days = re.split(r"[\u2013\u2014-]", bits[0])      # "01\u201303 Nov 2025" is a range
+            try:
+                iso = f"{bits[2]}-{MONTHS[bits[1]]:02d}-{int(days[0]):02d}"
+                if len(days) > 1:
+                    end_iso = f"{bits[2]}-{MONTHS[bits[1]]:02d}-{int(days[-1]):02d}"
+            except ValueError:
+                iso = None
+        ev = {"@type": "EducationEvent", "@id": f"{PERSON.split('#')[0]}#talk-{i}",
+              "name": t["title"], "performer": {"@id": PERSON},
+              "eventStatus": "https://schema.org/EventScheduled",
+              "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode"}
+        if not iso: continue                      # videos and cohorts are not dated lectures
+        ev["startDate"] = iso
+        if end_iso: ev["endDate"] = end_iso
+        if t.get("where"):
+            ev["location"] = {"@type": "Place", "name": t["where"]}
+            ev["description"] = t["where"]
+        if t.get("link"): ev["url"] = t["link"]
+        if t.get("img"): ev["image"] = f"{DOMAIN}/{t['img']}"
+        evs.append(ev)
+    _inject("utkarsh.html", '<script type="application/ld+json" id="talks-ld"></script>',
+            json.dumps({"@context": "https://schema.org", "@graph": evs}, ensure_ascii=False))
     # utkarsh.html: POVs (all of them; only the default shelf is visible before the script takes over)
     shelves = data.get("shelves") or list(dict.fromkeys(p.get("shelf") for p in data["povs"]))
     first = shelves[0] if shelves else None
