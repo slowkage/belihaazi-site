@@ -412,7 +412,16 @@ def prerender_pages(data):
               "name": t["title"], "performer": {"@id": PERSON},
               "eventStatus": "https://schema.org/EventScheduled",
               "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode"}
-        if not iso: continue                      # videos and cohorts are not dated lectures
+        if not iso:                               # recorded talks are works, not dated events
+            if t.get("youtube"):
+                v = {"@type": "VideoObject", "name": t["title"],
+                     "url": f"https://youtu.be/{t['youtube']}",
+                     "embedUrl": f"https://www.youtube.com/embed/{t['youtube']}",
+                     "author": {"@id": PERSON}}
+                if t.get("where"): v["description"] = t["where"]
+                if t.get("img"): v["thumbnailUrl"] = f"{DOMAIN}/{t['img']}"
+                evs.append(v)
+            continue
         ev["startDate"] = iso
         if end_iso: ev["endDate"] = end_iso
         if t.get("where"):
