@@ -392,6 +392,17 @@ def prerender_pages(data):
         talks.append(f'<a class="talk" href="{e(t.get("link") or t.get("ref") or "#talks")}"><div class="th">{im}</div><div class="tx">'
                      f'<span class="mono">{e(t.get("date", ""))}</span><b>{e(t["title"])}</b><span>{e(t.get("where", ""))}</span></div></a>')
     _inject("utkarsh.html", '<div class="cell talks" id="talk-grid"></div>', "".join(talks))
+    # utkarsh.html: session recaps — what the hosts said, on his own domain where it is crawlable
+    recaps = load("utkarsh/recaps.json", [])
+    rc = []
+    for r in recaps:
+        rc.append('<figure class="recap"><blockquote><p>\u201c' + e(r["quote"]) + '\u201d</p></blockquote>'
+                  '<figcaption><cite><a href="' + e(r["url"]) + '" rel="noopener nofollow" target="_blank">'
+                  + e(r["host"]) + '</a>' + (' \u00b7 ' + e(r["when"]) if r.get("when") else "") +
+                  '</cite></figcaption></figure>')
+    if rc:
+        _inject("utkarsh.html", '<div class="recaps" id="recaps"></div>',
+                '<span class="mono">Session recaps</span>' + "".join(rc))
     # utkarsh.html: the lecture record, as structured data a crawler can read
     PERSON = f"{DOMAIN}/utkarsh.html#person"
     MONTHS = {m: i + 1 for i, m in enumerate(
@@ -430,6 +441,11 @@ def prerender_pages(data):
         if t.get("link") or t.get("ref"): ev["url"] = t.get("link") or t["ref"]
         if t.get("img"): ev["image"] = f"{DOMAIN}/{t['img']}"
         evs.append(ev)
+    for r in recaps:
+        evs.append({"@type": "SocialMediaPosting",
+                    "author": {"@type": "Organization", "name": r["host"]},
+                    "url": r["url"], "text": r["quote"],
+                    "about": {"@id": PERSON}, "mentions": {"@id": PERSON}})
     _inject("utkarsh.html", '<script type="application/ld+json" id="talks-ld"></script>',
             json.dumps({"@context": "https://schema.org", "@graph": evs}, ensure_ascii=False))
     # utkarsh.html: POVs (all of them; only the default shelf is visible before the script takes over)
