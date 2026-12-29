@@ -389,7 +389,7 @@ def prerender_pages(data):
     talks = []
     for t in data["talks"]:
         im = f'<img src="{e(t["img"])}" alt="{e(t["title"])}" loading="lazy">' if t.get("img") else ""
-        talks.append(f'<a class="talk" href="{e(t.get("link") or "#talks")}"><div class="th">{im}</div><div class="tx">'
+        talks.append(f'<a class="talk" href="{e(t.get("link") or t.get("ref") or "#talks")}"><div class="th">{im}</div><div class="tx">'
                      f'<span class="mono">{e(t.get("date", ""))}</span><b>{e(t["title"])}</b><span>{e(t.get("where", ""))}</span></div></a>')
     _inject("utkarsh.html", '<div class="cell talks" id="talk-grid"></div>', "".join(talks))
     # utkarsh.html: the lecture record, as structured data a crawler can read
@@ -418,7 +418,7 @@ def prerender_pages(data):
         if t.get("where"):
             ev["location"] = {"@type": "Place", "name": t["where"]}
             ev["description"] = t["where"]
-        if t.get("link"): ev["url"] = t["link"]
+        if t.get("link") or t.get("ref"): ev["url"] = t.get("link") or t["ref"]
         if t.get("img"): ev["image"] = f"{DOMAIN}/{t['img']}"
         evs.append(ev)
     _inject("utkarsh.html", '<script type="application/ld+json" id="talks-ld"></script>',
