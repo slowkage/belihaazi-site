@@ -527,7 +527,7 @@ function setClear(c){var q=Math.round(c*50)/50;if(q===lastClear)return;lastClear
 var LITE=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4||innerWidth<760,
     visible=true,lastPc=-1,lastLab='',
     BASE=0.005,speed=BASE,ang=0,t=0,stopped=false,zeroT=0,settled=false,falter=null,nextFalter=320+Math.random()*200,carried=0;
-function stop(){if(stopped)return;stopped=true;holding=true;lastSY=window.scrollY||0;
+function stop(e){if(stopped)return;stopped=true;window.track&&track(e?'lever-pulled':'lever-by-scroll');holding=true;lastSY=window.scrollY||0;
   stick.classList.add('nzoff');btn.style.opacity='';
   rigwrap.style.transition='transform 1.35s cubic-bezier(.22,.68,.3,1)';btn.classList.add('pulled');hint.style.opacity=0;setTimeout(function(){btn.classList.add('gone')},1400)}
 btn.addEventListener('click',stop);
@@ -610,7 +610,7 @@ function frame(ts){
 
   if(stopped&&speed===0&&t-zeroT>196&&!settled){settled=true;stick.classList.add('settled');lede.style.opacity=0;
     positionShout();shout.classList.add('on')}
-  if(settled&&!saidOn&&t-zeroT>244){saidOn=true;say.classList.add('on')}
+  if(settled&&!saidOn&&t-zeroT>244){saidOn=true;say.classList.add('on');window.track&&track('reached-clarity')}
   if(!stopped&&t-lastPlace>30){lastPlace=t;placeButton()}
   if(settled&&t-zeroT>292&&!holding)return;          // everything has come to rest: stop drawing
   requestAnimationFrame(frame);

@@ -207,7 +207,7 @@ function subscribe(el){
     const d = Object.fromEntries(new FormData(f)), go = f.querySelector('.sx-go');
     go.disabled = true; msg.textContent = 'Adding you…';
     api('rpc/subscribe', { addr: d.addr, website: d.website || '' })
-      .then(() => { f.reset(); msg.textContent = ''; thanks(); })
+      .then(() => { window.track && track('email-signup'); f.reset(); msg.textContent = ''; thanks(); })
       .catch(err => { msg.textContent = err.message; })
       .finally(() => { go.disabled = false; });
   });
@@ -274,7 +274,7 @@ function fab(){
     if(!ON){ fallback('Opening your mail app with the message ready.'); return; }
     send.disabled = true; note.textContent = 'Sending…';
     api('rpc/send_message', { n, e, m, website: form.website.value })
-      .then(() => { form.reset(); note.textContent = 'Sent. I’ll reply to ' + e + '.'; })
+      .then(() => { window.track && track('message-sent'); form.reset(); note.textContent = 'Sent. I’ll reply to ' + e + '.'; })
       .catch(err => { if(/too many|look right|characters/i.test(err.message)) note.textContent = err.message;
                       else fallback('Couldn’t send from here, so I’ve opened your mail app with it instead.'); })
       .finally(() => { send.disabled = false; });
@@ -300,6 +300,56 @@ function fab(){
   addEventListener('scroll', place, { passive: true });
   addEventListener('resize', place);
 }
+
+/* ---------- click counts (GoatCounter, no cookies) ---------- */
+function analytics(){
+  if(document.querySelector('[data-unsubscribe]')) return;   // that address carries a private token
+  const waiting = [];
+  // where this visit came from, remembered for the tab so clicks on later pages keep it
+  let from = '';
+  try{
+    from = sessionStorage.getItem('beli-from');
+    if(from === null){
+      const q = new URLSearchParams(location.search);
+      let ref = '';
+      try{ const h = new URL(document.referrer).hostname; if(h !== location.hostname) ref = h; }catch(e){}
+      from = q.get('utm_source') || q.get('ref') || ref;
+      sessionStorage.setItem('beli-from', from);
+    }
+  }catch(e){ from = ''; }
+  // contact and sign-up happen on many pages, so their names say which one
+  const where = name => /^(lets-talk|contact-|message-sent|email-signup)/.test(name) ? name + ' on ' + location.pathname : name;
+  const send = name => window.goatcounter.count({ path: where(name), title: where(name), referrer: from || 'direct', event: true });
+  const flush = () => { if(window.goatcounter && window.goatcounter.count) waiting.splice(0).forEach(send); };
+  window.track = name => { waiting.push(name); flush(); };
+  const s = document.createElement('script');
+  s.async = true; s.src = 'https://gc.zgo.at/count.js'; s.onload = flush;
+  s.dataset.goatcounter = 'https://belihaazi.goatcounter.com/count';
+  document.head.appendChild(s);
+
+  const slug = t => (t || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+  const text = (el, q) => slug(((q && el.querySelector(q)) || el).textContent);
+  const RULES = [
+    ['a.dr',              el => 'door-' + text(el, 'h2')],
+    ['.sx-btn',           el => el.getAttribute('aria-expanded') === 'false' && 'lets-talk-open'],
+    ['.sx-menu > a',      el => 'contact-' + text(el, 'span')],
+    ['#book-btn',         () => 'contact-book-a-slot'],
+    ['details.room:not([open]) > summary', el => 'room-' + el.parentNode.id],
+    ['#gbtn',             () => 'povs-read'],
+    ['.pcard',            el => 'pov-' + el.dataset.s],
+    ['.ptab',             el => 'shelf-' + slug(el.dataset.s)],
+    ['a.talk',            el => 'talk-' + text(el, '.tx b')],
+    ['#tabs button',      el => 'writing-' + slug(el.dataset.r)]
+  ];
+  // capture phase, so it also sees cards added later and buttons that stop the click going further
+  document.addEventListener('click', e => {
+    for(const [q, name] of RULES){
+      const el = e.target.closest && e.target.closest(q);
+      if(el){ const n = name(el); if(n) window.track(n); return; }
+    }
+  }, true);
+}
+analytics();
 
 /* ---------- auto-mount ---------- */
 function mount(root){
